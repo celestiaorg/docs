@@ -9,6 +9,26 @@ For searching and reading these docs, use the separate, free
 [official Celestia documentation MCP server](/build/mcp). The community MCP
 server below queries network data instead.
 
+## Compare Mainnet Beta RPC plans
+
+The [Celestia provider export](https://github.com/Chain-Love/chain-love/releases/latest/download/celestia.json)
+from Chain.Love lists API services in the `apis` array. Download the file and use
+`jq` to list the provider, plan type, and listed access price for Mainnet Beta
+RPC plans.
+
+```bash
+jq -r '
+  .apis[]
+  | select(.chain == "mainnet" and .apiType == "RPC")
+  | [.provider, .planType, .accessPrice]
+  | @tsv
+' celestia.json
+```
+
+Use the output to shortlist providers. Confirm support for the consensus RPC or
+data availability JSON-RPC methods your client uses, and check the current
+pricing and authentication requirements in the provider documentation.
+
 ## NODERS paid archive RPC
 
 [NODERS archive RPC](https://noders.services/mainnet/celestia/archive-rpc/)
