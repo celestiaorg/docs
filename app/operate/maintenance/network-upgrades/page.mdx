@@ -2,7 +2,7 @@
 description: Overview of the Celestia network upgrade process.
 ---
 
-import { constants, mainnetVersions, mochaVersions } from '@/constants'
+import { mainnetVersions, mochaVersions } from '@/constants'
 
 # Network upgrades
 
@@ -45,9 +45,12 @@ Mainnet Beta has no v11 tag. Keep Mainnet Beta on celestia-app {mainnetVersions[
 
 Installing the binary does not change the app version. The node keeps running app version 10 until the upgrade height. The multiplexer embeds celestia-app v10.6.0 for earlier heights. Supported operating systems are unchanged from v10.6.0: Linux multiplexer builds need glibc 2.38 or later, and the separate Fibre binary needs glibc 2.34 or later.
 
-{/* src: https://github.com/celestiaorg/celestia-app/releases/tag/v11.0.0-mocha */}
-{/* src: app@v11.0.0-mocha:docs/release-notes/release-notes.md */}
-{/* src: https://github.com/celestiaorg/celestia-node/releases/tag/v0.36.0-mocha */}
+During app version 11, a fixed per-chain list of accounts whose keys were
+exposed in the Keplr/Web3Auth social-login incident can only move funds to
+one whitehat recovery address. On Mocha, the list contains three test
+accounts. On Mainnet Beta, the list contains 41,963 accounts, and the
+recovery address is `celestia1atuap9kfnt6y8ykvn3437e7j3z8qffh33pzt53`.
+Listed accounts may submit only:
 
 ### Upgrade consensus nodes and Fibre
 
@@ -136,10 +139,13 @@ Go library consumers move from `github.com/celestiaorg/celestia-app/v10` to `git
 
 No v12 release tag exists. The features below were developed on `main` and
 now target v12, as described in [celestia-app#8616](https://github.com/celestiaorg/celestia-app/pull/8616)
-and [CIPs#421](https://github.com/celestiaorg/CIPs/pull/421). They are not part
-of the [Mocha emergency release](#mocha-app-version-11), which keeps v10
-Fibre behaviour, block times, and parameter values. The pinned source below
-predates the release renumbering; its version identifiers may differ.
+and [CIPs#421](https://github.com/celestiaorg/CIPs/pull/421). The
+[v11 emergency release](#v11-emergency-release) on Mainnet Beta and Mocha
+retains v10 Fibre behaviour and block pacing. Some source links below
+predate the release renumbering.
+
+The v12 upgrade removes the [v11 account recovery restrictions](#account-recovery-restrictions)
+when a network activates v12. See [celestia-app#8646](https://github.com/celestiaorg/celestia-app/pull/8646).
 
 ### Fibre certificates and staking historical info
 
@@ -264,9 +270,9 @@ stake enable it. This remains unreleased. Mocha v11.0.0-mocha embeds
 celestia-core v0.42.8 and does not use these keys. See
 [celestia-core#3664](https://github.com/celestiaorg/celestia-core/pull/3664).
 
-The v12 upgrade handler and the genesis defaults rescale parameters that are
-counted in blocks. Most are multiplied by 3.25 (2.6 s / 0.8 s) to keep their
-duration. `MaxAgeNumBlocks` instead covers the 337-hour unbonding period at an
+On Mainnet Beta and Mocha, the v12 upgrade handler and genesis defaults
+rescale parameters measured in blocks. Most increase by a factor of 3.25
+(2.6 s / 0.8 s) to keep their duration. `MaxAgeNumBlocks` instead covers the 337-hour unbonding period at an
 assumed average block time of 1.2 seconds, which upstream describes as an upper
 bound. The handler writes fixed values, so it replaces any value set by
 governance. The v10 values are those reported in celestia-app#8416.
@@ -288,8 +294,12 @@ the network activates v12:
 | `min-retain-blocks` default and non-zero minimum | 3,000 | 9,750 |
 | `snapshot-interval` default | 1,500 | 4,875 |
 
-Time-based parameters, such as the unbonding period and `MaxAgeDuration`, do
-not change. Recalculate any block count in your own configuration or tooling
+Mainnet Beta and Mocha retain their unbonding period and evidence
+`MaxAgeDuration`. On Corto (`corto-1`), v12 sets both durations to 10 minutes
+and `Evidence.MaxAgeNumBlocks` to 500. See
+[celestia-app#8652](https://github.com/celestiaorg/celestia-app/pull/8652).
+
+Recalculate any block count in your own configuration or tooling
 that assumes a block time of 2.6 or 3 seconds, such as
 [block retention for bridge nodes](/operate/consensus-validators/consensus-node#retain-blocks-for-bridge-nodes).
 
