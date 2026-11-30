@@ -2,6 +2,7 @@
   "version": 1,
   "include": ["/*"],
   "exclude": [
+    "/RSC/*",
     "/assets/*.js",
     "/assets/*.css",
     "/assets/*.json",

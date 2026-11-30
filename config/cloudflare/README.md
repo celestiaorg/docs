@@ -36,9 +36,23 @@ different capabilities; local tests do not establish production scores.
 images, fonts, favicons, and audit PDFs from the Pages Worker. These requests are
 served directly by Pages and do not consume the Workers request allowance.
 The `/assets/` exclusions match file types because Vocs also puts Markdown there.
-HTML, navigation data under `/RSC/`, Markdown, discovery files, and MCP endpoints
-continue through the Worker. Excluded assets no longer receive its discovery
-headers or custom error responses.
+HTML, Markdown, discovery files, and MCP endpoints continue through the Worker.
+Excluded assets no longer receive its discovery headers or custom error responses.
+
+Production also excludes `/RSC/*`. The Waku router fetches one of these files for
+every in-site page change, so a single visit can cost several Worker requests.
+On `docs.celestia.org` the fetch is same-origin and needs no CORS preflight.
+
+Preview builds keep `/RSC/*` on the Worker. Their HTML sets `<base href>` to the
+PR alias, so browsing an immutable deployment URL fetches navigation data
+cross-origin, and the custom `X-Waku-Router-Skip` header triggers a preflight.
+Static Pages answers `OPTIONS` with HTTP 405, which fails the preflight; the
+Worker answers it. `scripts/prepare-cloudflare.mjs` removes the exclusion when
+`DOCS_PREVIEW=1`.
+
+Production immutable URLs and `celestia-docs.pages.dev` set `<base href>` to
+`docs.celestia.org`, so in-site navigation from them is cross-origin and fails
+after this change. Load pages there directly, or use `docs.celestia.org`.
 
 The artifact check verifies the exclusions against the actual build output. The
 deployment smoke test checks that assets lack the Worker's discovery header while
