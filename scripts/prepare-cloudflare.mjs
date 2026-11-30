@@ -21,4 +21,10 @@ for (const file of await readdir(output, { recursive: true })) {
 }
 if (process.env.DOCS_PREVIEW === '1') {
   await writeFile(`${output}/robots.txt`, 'User-agent: *\nDisallow: /\n')
+  // Preview HTML sets <base href> to the PR alias, so navigation from an immutable
+  // deployment URL is cross-origin. Static Pages answers the CORS preflight with
+  // 405, so previews keep /RSC/ on the Worker, which answers it.
+  const routes = JSON.parse(await readFile(`${output}/_routes.json`, 'utf8'))
+  routes.exclude = routes.exclude.filter(rule => rule !== '/RSC/*')
+  await writeFile(`${output}/_routes.json`, `${JSON.stringify(routes, null, 2)}\n`)
 }

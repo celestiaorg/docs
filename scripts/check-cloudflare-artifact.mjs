@@ -5,7 +5,11 @@ const origin = process.env.VOCS_BASE_URL || 'https://docs.celestia.org'
 const preview = process.env.DOCS_PREVIEW === '1'
 assert.ok((await readFile(`${output}/_worker.js`, 'utf8')).includes('async fetch'))
 const routes = JSON.parse(await readFile(`${output}/_routes.json`, 'utf8'))
-assert.deepEqual(routes, JSON.parse(await readFile('public/_routes.json', 'utf8')), 'Missing source routing configuration')
+const sourceRoutes = JSON.parse(await readFile('public/_routes.json', 'utf8'))
+assert.ok(sourceRoutes.exclude.includes('/RSC/*'), 'Production navigation data must bypass the Worker')
+// Previews keep /RSC/ on the Worker so it can answer cross-origin navigation preflights.
+if (preview) sourceRoutes.exclude = sourceRoutes.exclude.filter(rule => rule !== '/RSC/*')
+assert.deepEqual(routes, sourceRoutes, 'Missing source routing configuration')
 assert.equal(routes.version, 1)
 assert.deepEqual(routes.include, ['/*'])
 assert.ok(routes.include.length + routes.exclude.length <= 100)
@@ -22,6 +26,7 @@ for (const file of await readdir(output, { recursive: true })) {
   if (file !== '_worker.js' && (await stat(`${output}/${file}`)).isFile()) {
     const inertAsset = /\.(?:js|css|svg|png|jpe?g|gif|webp|ico|woff2?|ttf|wasm|pdf)$/.test(file)
       || /^assets\/.*\.json$/.test(file)
+      || (!preview && /^RSC\//.test(file))
     assert.equal(bypassesWorker(`/${file}`), inertAsset, `${file}: incorrect Worker routing`)
   }
   if (file.endsWith('.js')) {
