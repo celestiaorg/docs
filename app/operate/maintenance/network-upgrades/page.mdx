@@ -47,11 +47,10 @@ was cut from `v10.x`, not `main`; see
 [celestia-app#8617](https://github.com/celestiaorg/celestia-app/pull/8617).
 The block pacing and Fibre registration changes on `main` belong to v12.
 
-Mainnet Beta is rolling out celestia-app `{{mainnetVersions['app-latest-tag']}}`.
-See the
+Mainnet Beta activated celestia-app `{{mainnetVersions['app-latest-tag']}}` at
+[height 16,375,762](https://celenium.io/block/16375762)
+on 2026/11/30 15:51:44 UTC. See the
 [Mainnet Beta release](https://github.com/celestiaorg/celestia-app/releases/tag/{{mainnetVersions['app-latest-tag']}}).
-Validators are signalling for version 11, and the activation height is TBD
-until `try-upgrade` succeeds.
 
 ### Account recovery restrictions
 
@@ -117,50 +116,22 @@ serve heights before the upgrade.
    in the download directory and confirm each archive reports `OK`.
 3. Stop the node and, for validators, Fibre. Replace `celestia-appd` and the
    validator's `fibre` binary with the verified binaries.
-4. Restart with the existing home directories and database. The node
-   continues running app version 10 until the upgrade activates.
+4. Restart with the existing home directories and database.
 
 For source builds, use Go 1.26.10. The release's Makefile downloads that
 toolchain automatically if a different Go version is installed.
 
-Signalling is in progress, and the activation height is TBD until
-`try-upgrade` succeeds. After installing the binaries, each validator signals
-for version 11:
+App version 11 is already active on Mainnet Beta, so validators do not need to
+signal.
 
-```bash
-celestia-appd tx signal signal 11 --chain-id celestia --gas 1000000
-```
-
-Once at least 5/6 of voting power has signalled, anyone can submit:
-
-```bash
-celestia-appd tx signal try-upgrade --chain-id celestia --gas 1000000
-```
-
-`try-upgrade` needs about 300,000 gas. The release notes set `--gas 1000000`
-for that transaction, and the signal command above uses the same flag.
-Append the signing key, fees, and home directory to both
-commands as needed. After a successful `try-upgrade` transaction, activation
-occurs 232,616 blocks later, about 7.6 days at Mainnet Beta's current block
-time.
-
-Check the version 11 tally with:
-
-```bash
-celestia-appd query signal tally 11
-```
-
-A consensus node's REST API serves the same query at `GET /signal/v1/tally/11`.
-The response includes the signalled voting power, the quorum threshold, and
-the total voting power. The threshold is 5/6 of voting power.
-
-### Upgrade Mainnet Beta DA nodes before activation
+### Upgrade Mainnet Beta DA nodes
 
 DA nodes must run celestia-node `{{mainnetVersions['node-latest-tag']}}` and use
-a core endpoint running celestia-app v11 before activation. The activation
-height is not set yet. Older DA nodes reject app version 11 headers and stop
-syncing when v11 activates. No `config-update` is needed; configuration and
-storage are unchanged. See the
+a core endpoint running celestia-app v11. App version 11 activated at
+[height 16,375,762](https://celenium.io/block/16375762).
+Older DA nodes reject app version 11 headers and stop syncing from that
+height. No `config-update` is needed; configuration and storage are unchanged.
+See the
 [celestia-node release notes](https://github.com/celestiaorg/celestia-node/releases/tag/{{mainnetVersions['node-latest-tag']}}).
 
 ## Configuration changes in v10
@@ -254,6 +225,9 @@ The upgrades below happened on the `mocha-4` chain. Celenium now indexes `mocha-
 
 ### Mainnet Beta
 
+The table lists the last block of the previous app version. The next block
+is the first with the new app version.
+
 | Version                                                                         | Name       | CIP                                                                     | Date and time                         | Upgrade height                                                | Delay period | Parameters                                                          |
 | ------------------------------------------------------------------------------- | ---------- | ----------------------------------------------------------------------- | ------------------------------------- | ------------------------------------------------------------- | ------------ | ------------------------------------------------------------------- |
 | v2                                                                              | Lemongrass | [CIP-17](https://github.com/celestiaorg/CIPs/blob/main/cips/cip-017.md) | 2024/09/18 13:15:29 UTC               | [2371495](https://celenium.io/block/2371495)                  | —            | [v2](https://celestiaorg.github.io/celestia-app/parameters_v2.html) |
@@ -265,7 +239,7 @@ The upgrades below happened on the `mocha-4` chain. Celenium now indexes `mocha-
 | [v8](https://celenium.io/upgrade/8?tab=signals&page=1)                          | —          | [CIP-49](https://cips.celestia.org/cip-049.html)                        | 2026/05/05 16:37:35 UTC               | [10960599](https://celenium.io/block/10960599?tab=transactions) | 7 days       | [v8](https://celestiaorg.github.io/celestia-app/parameters_v8.html) |
 | [v9](https://celenium.io/upgrade/9?tab=signals&page=1)                          | —          | [CIP-50](https://cips.celestia.org/cip-050.html)                        | 2026/07/01 18:53:19 UTC            | [11771698](https://celenium.io/block/11771698)              | 7 days       | [v9](https://celestiaorg.github.io/celestia-app/parameters_v9.html) |
 | [v10](https://celenium.io/upgrade/10?tab=signals&page=1)                        | —          | [CIP-52](https://cips.celestia.org/cip-052.html)                        | 2026/10/20 03:45:46 UTC            | [15116658](https://celenium.io/block/15116658)              | 7 days       | [v10](https://celestiaorg.github.io/celestia-app/parameters_v10.html) |
-| [v11](https://celenium.io/upgrade/11?tab=signals&page=1) (signalling)           | —          | —                                                                       | TBD                                | TBD                                                         | about 7.6 days | [v11](https://github.com/celestiaorg/celestia-app/blob/v11.0.0/specs/src/parameters_v11.md) |
+| [v11](https://celenium.io/upgrade/11?tab=signals&page=1)                        | —          | —                                                                       | 2026/11/30 15:51:41 UTC            | [16375761](https://celenium.io/block/16375761)              | about 7.6 days | [v11](https://github.com/celestiaorg/celestia-app/blob/v11.0.0/specs/src/parameters_v11.md) |
 
 ## Upcoming upgrades
 
@@ -274,7 +248,8 @@ The upgrades below happened on the `mocha-4` chain. Celenium now indexes `mocha-
 Mocha [v11 (emergency release)](#v11-emergency-release) activated at
 [height 2,760,281](https://testnet.celestia.explorers.guru/block/2760281)
 on 2026/11/19 10:11:55 UTC. Mainnet Beta
-[v11 (emergency release)](#v11-emergency-release) is in signalling. Its
-activation height is TBD until `try-upgrade` succeeds. For upcoming upgrade
+[v11 (emergency release)](#v11-emergency-release) activated at
+[height 16,375,762](https://celenium.io/block/16375762)
+on 2026/11/30 15:51:44 UTC. For upcoming upgrade
 schedules on each network, follow the
 [network announcements](https://status.celestia.org/).
