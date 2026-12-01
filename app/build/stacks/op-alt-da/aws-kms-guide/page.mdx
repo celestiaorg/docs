@@ -24,10 +24,11 @@ import { Steps } from "nextra/components";
    brew install awscli
    ```
 
-2. Clone and build op-alt-da ([v0.12.0](https://github.com/celestiaorg/op-alt-da/releases/tag/v0.12.0)+):
+2. Clone and build op-alt-da ([v0.16.0](https://github.com/celestiaorg/op-alt-da/releases/tag/v0.16.0)):
 
    ```bash
    git clone https://github.com/celestiaorg/op-alt-da.git && cd op-alt-da
+   git checkout v0.16.0
    make
    ```
 
@@ -85,8 +86,6 @@ aws --endpoint-url=http://localhost:4566 kms create-alias \
    ```toml
    [celestia]
    namespace = "000000000000000000000000000000000000000000000000000000acfe"
-   keyring_backend = "awskms"
-   default_key_name = "alias/op-alt-da/celestia_key"
 
    bridge_addr = "https://your-endpoint.celestia-mocha.quiknode.pro/your-token/"
    bridge_auth_token = ""
@@ -96,9 +95,15 @@ aws --endpoint-url=http://localhost:4566 kms create-alias \
    core_grpc_auth_token = "your-token"
    core_grpc_tls_enabled = true
 
-   [celestia.awskms]
+   p2p_network = "{{constants['mochaChainId']}}"
+
+   [celestia.signer]
+   mode = "aws_kms"
+
+   [celestia.signer.aws_kms]
    region = "us-east-1"
    endpoint = "http://localhost:4566"
+   key_id = "alias/op-alt-da/celestia_key"
    ```
 
    Note: In v0.12.0+, the `default_key_name` must include the full alias path (_e.g._, `alias/op-alt-da/celestia_key`). From v0.16.0, these keys are deprecated but still accepted; the current form is `[celestia.signer]` with `mode = "aws_kms"` and a `[celestia.signer.aws_kms]` table that takes `region`, `endpoint` and `key_id`.
@@ -211,12 +216,15 @@ For production AWS KMS usage:
 
    ```toml
    [celestia]
-   keyring_backend = "awskms"
-   default_key_name = "alias/op-alt-da/my_celes_key"
+   p2p_network = "{{constants['mainnetChainId']}}"
 
-   [celestia.awskms]
+   [celestia.signer]
+   mode = "aws_kms"
+
+   [celestia.signer.aws_kms]
    region = "us-east-2"
    endpoint = ""
+   key_id = "alias/op-alt-da/my_celes_key"
    ```
 
-   Note: Leave `endpoint` empty for production AWS. The `default_key_name` must include the full alias path (e.g., `alias/my_celes_key` or `alias/op-alt-da/my_celes_key`).
+   Note: Leave `endpoint` empty for production AWS. The `key_id` must include the full alias path (e.g., `alias/my_celes_key` or `alias/op-alt-da/my_celes_key`).
