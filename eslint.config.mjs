@@ -48,7 +48,6 @@ export default defineConfig([
     '.wrangler/**',
     'build/**',
     'node_modules/**',
-    'node-rpc-docs/**',
     'out/**',
     'public/_pagefind/**',
     'src/pages/**',

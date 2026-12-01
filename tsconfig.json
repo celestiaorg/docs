@@ -23,5 +23,5 @@
     "**/*.tsx",
     "**/*.mts"
   ],
-  "exclude": ["node_modules", "node-rpc-docs", "src/pages"]
+  "exclude": ["node_modules", "src/pages"]
 }

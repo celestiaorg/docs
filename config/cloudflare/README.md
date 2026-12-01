@@ -6,8 +6,9 @@ client prefers `Accept: text/markdown`. Browsers receive HTML. It also supplies
 HTTP discovery `Link` headers and the RFC 9727 API catalog media type.
 No paid Markdown converter or separate configuration rule is needed.
 
-Follow the [cutover runbook](../../.github/CLOUDFLARE-CUTOVER.md) to move
-`docs.celestia.org` from GitHub Pages. Merging code does not switch that domain.
+Cloudflare Pages serves `docs.celestia.org` (cutover completed 20 October 2026).
+The [cutover runbook](../../.github/CLOUDFLARE-CUTOVER.md) has the verification
+command and troubleshooting.
 
 ## Verify the deployment
 
@@ -65,18 +66,13 @@ allowance is exhausted. Test static navigation before relying on this fallback:
 MCP, same-URL Markdown negotiation, and Worker-added headers are unavailable while
 the Worker is bypassed. This repository does not change the account setting.
 
-## Existing GitHub Pages rules
-
-The two JSON files are rollback inputs for the old GitHub Pages origin:
+## Response header rules
 
 - [discovery-headers.json](discovery-headers.json) adds discovery `Link` headers.
 - [api-catalog-content-type.json](api-catalog-content-type.json) sets the RFC 9727
   media type on successful `/.well-known/api-catalog` responses.
 
-Once the Pages Worker serves the custom domain, disable only these two redundant
-hostname-scoped rules using the IDs recorded during their deployment. Verify the
-smoke test again. Keep their IDs and payloads so a rollback to GitHub Pages can
-restore the headers. Do not replace a zone ruleset or change unrelated rules.
+Do not replace a zone ruleset or change unrelated rules.
 
 ## Crawler challenges and optional capabilities
 

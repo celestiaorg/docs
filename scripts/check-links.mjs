@@ -34,14 +34,11 @@ const RETRYABLE_STATUS_CODES = new Set([429, 500, 501, 502, 503, 504]);
 // Default skip patterns (can be extended via CLI)
 const DEFAULT_SKIP_PATTERNS = [
   // Social media / communication platforms that block or rate-limit bots
-  'twitter.com',
-  'linkedin.com',
   't.me', // Telegram
   'discord.gg', // Discord
   // GitHub repository blob links (flaky, private, or rate-limited)
   'github.com/celestiaorg/celestia-core/blob/',
   'github.com/celestiaorg/blobstream-contracts/blob/',
-  'github.com/celestiaorg/celestia-app/blob/29906a468910184f221b42be0a15898722a2b08f/specs/src/parameters_v6.md',
   'github.com/celestiaorg/celestia-app/blob/main/docs/audit/', // Audit PDFs prone to 429 rate limiting
   // External tools and explorers that block automated checks
   'celestia.valopers.com', // Community explorer

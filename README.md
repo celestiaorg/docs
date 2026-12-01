@@ -61,8 +61,8 @@ it does not advertise authenticated sessions or an agent service.
 The Pages Worker serves generated Markdown at normal page URLs when clients
 prefer `Accept: text/markdown`, adds discovery `Link` headers, and sets the API
 catalog media type. This does not require Cloudflare's paid Markdown converter.
-Follow the [cutover runbook](.github/CLOUDFLARE-CUTOVER.md) to deploy it on the
-production domain. The [agent readiness guide](config/cloudflare/README.md)
+See the [cutover runbook](.github/CLOUDFLARE-CUTOVER.md) for the completed
+cutover, verification command, and troubleshooting. The [agent readiness guide](config/cloudflare/README.md)
 covers verification, crawler challenges, and scanner applicability.
 
 OAuth, payments, and agent execution protocols should only be advertised when
