@@ -16,8 +16,8 @@ have the same percentage of their delegated funds slashed.
 
 The following are the conditions for a validator to get jailed or slashed:
 
-1. **Downtime**: If a validator misses more than 25% of a rolling window
-   of the last 10,000 blocks (more than 2,500 blocks), they will be jailed for 1 minute.
+1. **Downtime**: If a validator misses more than 99.9% of a rolling window
+   of the last 10,000 blocks (more than 9,990 blocks), they will be jailed for 1 minute.
    During this period, the validator is removed from the validator set
    temporarily, and will be unable to propose new blocks or earn rewards.
    After the jail period, the validator can send an unjail request to
@@ -33,5 +33,5 @@ The following are the conditions for a validator to get jailed or slashed:
    they have been unbonded.
 
 For more details on the jailing and slashing parameters, refer to the
-[celestia-app specifications](https://celestiaorg.github.io/celestia-app/parameters_v10.html)
+[celestia-app specifications](https://celestiaorg.github.io/celestia-app/parameters_v11.html)
 page.
