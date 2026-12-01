@@ -2,7 +2,7 @@
 description: Learn how to set up a local devnet with Celestia consensus and bridge nodes.
 ---
 
-import { Steps } from 'nextra/components'
+import { Steps, Tabs } from 'nextra/components'
 
 # Local devnet setup
 
@@ -26,6 +26,24 @@ complete Celestia network environment on your local machine.
    ```bash
    git clone https://github.com/celestiaorg/celestia-app.git
    cd celestia-app
+   ```
+
+   Check out the desired version:
+
+   <Tabs items={['Mainnet Beta', 'Mocha']}>
+     <Tabs.Tab>
+       ```bash
+       git checkout tags/{{mainnetVersions['app-latest-tag']}}
+       ```
+     </Tabs.Tab>
+     <Tabs.Tab>
+       ```bash
+       git checkout tags/{{mochaVersions['app-latest-tag']}}
+       ```
+     </Tabs.Tab>
+   </Tabs>
+
+   ```bash
    make install
    ```
 
@@ -37,7 +55,9 @@ complete Celestia network environment on your local machine.
 
 ### Start a bridge node
 
-In a new terminal, run the bridge node script:
+In a new terminal, from the `celestia-app` directory, run the bridge node script.
+The script requires `celestia` and `jq`, and it deletes `~/.celestia-bridge-test`
+before starting:
 
 ```bash
 ./scripts/single-node-bridge.sh
@@ -60,7 +80,11 @@ In a new terminal, run the bridge node script:
 3. Check the bridge node head:
 
    ```bash
-   curl http://localhost:26658/head
+   AUTH_TOKEN=$(celestia bridge auth read --node.store "$HOME/.celestia-bridge-test")
+   curl -X POST http://localhost:26658 \
+     -H "Content-Type: application/json" \
+     -H "Authorization: Bearer $AUTH_TOKEN" \
+     --data '{"jsonrpc":"2.0","id":1,"method":"header.LocalHead","params":[]}'
    ```
 
 ### Stop the devnet
@@ -89,7 +113,7 @@ Once your local devnet is running, you can access these endpoints:
 | --------------- | ------------------------ |
 | Consensus RPC   | `http://localhost:26657` |
 | Consensus gRPC  | `http://localhost:9090`  |
-| Consensus P2P   | `http://localhost:26656` |
+| Consensus P2P   | `tcp://localhost:26656`  |
 | Bridge node API | `http://localhost:26658` |
 
 ## Multi-validator private networks (not local-only)
