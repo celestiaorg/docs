@@ -55,9 +55,6 @@ export interface MethodsByPackage {
   [packageName: string]: Method[];
 }
 
-// Legacy interface name for backward compatibility
-export type MethodByPkg = MethodsByPackage;
-
 export interface INotification {
   message: string;
   success: boolean;

@@ -1,10 +1,9 @@
 'use client';
 
-import axios from 'axios';
 import apiVersions from '@/constants/node_api_versions.json';
 import { useEffect, useState, useCallback } from 'react';
 
-import { INotification, MethodByPkg, OpenRPCSpec, Param } from '../lib/types';
+import { INotification, MethodsByPackage, OpenRPCSpec, Param } from '../lib/types';
 import { extractAuth } from '../lib/helper';
 
 import NotificationModal from '../components/NotificationModal';
@@ -13,11 +12,10 @@ import RPCMethod from '../components/RPCMethod';
 import ParamModal from '../components/ParamModal';
 import './rpc-api.css';
 
-// Get base path for asset references
 const basePath = import.meta.env.BASE_URL?.replace(/\/$/, '') || '';
 
-function getMethodsByPackage(spec: OpenRPCSpec): MethodByPkg {
-  const methodsByPackage: MethodByPkg = {};
+function getMethodsByPackage(spec: OpenRPCSpec): MethodsByPackage {
+  const methodsByPackage: MethodsByPackage = {};
   for (const method of spec.methods) {
     const methodName = method.name.split('.');
     const pkg = methodName[0];
@@ -76,8 +74,11 @@ export default function RPCDocumentation() {
     }
     setError(null);
     try {
-      const response = await axios.get(`${basePath}/specs/openrpc-${version}.json`);
-      setSpec(response.data);
+      const response = await fetch(`${basePath}/specs/openrpc-${version}.json`);
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status} while loading OpenRPC spec for ${version}`);
+      }
+      setSpec(await response.json());
       const hash = window.location.hash;
       window.history.replaceState({}, '', `?version=${version}${hash}`);
     } catch (err) {
@@ -192,7 +193,6 @@ export default function RPCDocumentation() {
 
   return (
     <div className="rpc-api">
-      {/* Description and Controls */}
       <div>
         {spec && (
           <div className="rpc-api__intro">
@@ -209,7 +209,6 @@ export default function RPCDocumentation() {
           </div>
         )}
         
-        {/* Search and Version Picker - Search fills space, Version floats right */}
         <div className="rpc-api__controls">
           <input
             type='text'
@@ -241,7 +240,6 @@ export default function RPCDocumentation() {
         </div>
       </div>
 
-      {/* Methods by Package */}
       <div 
         className="rpc-api__packages"
         style={{

@@ -119,8 +119,9 @@ const sendRequestClickHandler = async ({
   setCurrentTab: (tab: number) => void;
   hostname: string;
 }) => {
+  let parsedRequest;
   try {
-    JSON.parse(currentRequest);
+    parsedRequest = JSON.parse(currentRequest);
   } catch {
     setNotification({
       active: true,
@@ -130,19 +131,12 @@ const sendRequestClickHandler = async ({
     return;
   }
 
-  let parsedRequest;
-  try {
-    parsedRequest = JSON.parse(currentRequest);
-    if (!parsedRequest.method) {
-      setNotification({
-        active: true,
-        success: false,
-        message: 'Request must include a "method" field.',
-      });
-      return;
-    }
-  } catch {
-    // Already handled before
+  if (!parsedRequest?.method) {
+    setNotification({
+      active: true,
+      success: false,
+      message: 'Request must include a "method" field.',
+    });
     return;
   }
 
@@ -330,7 +324,6 @@ const Playground = ({
                           </div>
                         </div>
                       </div>
-                      {/* TABS */}
                       <div style={{ marginBottom: '1rem' }}>
                         <nav
                           style={{
@@ -392,8 +385,6 @@ const Playground = ({
                           ))}
                         </nav>
                       </div>
-                      {/* PLAYGROUND */}
-                      {/* Request Tab */}
                       <div style={{ marginTop: '0.75rem', display: currentTab === 0 ? 'block' : 'none' }}>
                         <Editor
                           key='request-editor'
@@ -413,7 +404,6 @@ const Playground = ({
                           }
                         />
                       </div>
-                      {/* Response Tab */}
                       <div style={{ marginTop: '0.75rem', display: currentTab === 1 ? 'block' : 'none' }}>
                         <Editor
                           key='response-editor'
@@ -429,7 +419,6 @@ const Playground = ({
                           value={currentResponse}
                         />
                       </div>
-                      {/* Configuration Tab */}
                       <div style={{ display: currentTab === 2 ? 'block' : 'none' }}>
                         <label
                           htmlFor='ip'

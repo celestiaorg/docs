@@ -1,7 +1,7 @@
 'use client';
 
 import { ChevronDownIcon, ChevronRightIcon } from '@heroicons/react/24/solid';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
 import SyntaxHighlighter from 'react-syntax-highlighter';
 
@@ -27,7 +27,6 @@ const RPCMethod = ({
   const [showRequest, setShowRequest] = useState(false);
   const [showResponse, setShowResponse] = useState(false);
   const [specCopied, setSpecCopied] = useState(false);
-  const methodRef = useRef<HTMLDivElement>(null);
   const params = method?.params ?? [];
   const result = method?.result ?? { name: '', description: 'Null', schema: {} };
 
@@ -44,7 +43,6 @@ const RPCMethod = ({
       key={`${pkg}.${method.name}`}
       id={`${pkg}.${method.name}`}
       className="rpc-method"
-      ref={methodRef}
     >
       <div className="rpc-method__header">
         <div className="rpc-method__signature">
