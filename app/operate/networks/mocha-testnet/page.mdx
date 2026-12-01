@@ -65,8 +65,7 @@ reusing the old home would refuse to sign. The old `data` directory also
 holds blocks from a different chain, which will not reconcile with the
 `mocha-5` genesis.
 
-Using a separate home avoids both problems and leaves your `mocha-4`
-node runnable if you need to fall back during the cutover. Back up your
+Using a separate home avoids both problems. Back up your
 [wallet keys](/operate/keys-wallets/celestia-app-wallet#key-management)
 and `$HOME/.celestia-app/config/priv_validator_key.json` before
 continuing.
@@ -149,14 +148,6 @@ and service availability, visit the
 
 For the current Mocha testnet network constants, see
 [mocha.celenium.io/constants](https://mocha.celenium.io/constants).
-
-<Callout type="warning">
-Some community infrastructure is still migrating from `mocha-4` to
-`mocha-5`. The endpoints listed below were verified to serve `mocha-5`
-on September 1, 2026. Services still serving `mocha-4` are omitted until
-they migrate. Explorers, faucets, indexers, and analytics services may
-also still show `mocha-4` data.
-</Callout>
 
 ## RPC for DA bridge, full, and light nodes
 
@@ -323,11 +314,6 @@ The following websites provide visual maps of Celestia DA nodes:
 - [https://probelab.io/celestia/](https://probelab.io/celestia/) (community contribution)
 
 ## Explorers
-
-<Callout type="info">
-Most explorers are still indexing `mocha-4` and will switch to `mocha-5`
-as they migrate.
-</Callout>
 
 There are several explorers you can use for Mocha:
 
