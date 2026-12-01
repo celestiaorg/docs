@@ -3,7 +3,7 @@
   "info": {
     "title": "Celestia Node API",
     "description": "The Celestia Node API is the collection of RPC methods that can be used to interact with the services provided by Celestia Data Availability Nodes.",
-    "version": "0.22.3"
+    "version": "v0.22.3"
   },
   "externalDocs": {
     "description": "Celestia Node GitHub",
