@@ -168,7 +168,7 @@ _ = blob.Data()
 ```
 
 See the full example with imports in the
-[Fibre package README](https://github.com/celestiaorg/celestia-app/blob/v10.4.0/fibre/README.md).
+[Fibre package README](https://github.com/celestiaorg/celestia-app/blob/v11.0.0/fibre/README.md).
 
 For production, prefer `Client.Upload` followed by your own transaction
 submission. `Put` only returns the transaction hash after confirmation. If
@@ -181,7 +181,7 @@ running past quorum. Set `DetachBackgroundUploads` to `false` when
 cancellation should stop them. See
 [Native Go client background uploads](/build/post-retrieve-blob/fibre#native-go-client-background-uploads).
 
-{/* src: app@v10.4.0:fibre/README.md Quickstart */}
+{/* src: app@v11.0.0:fibre/README.md Quickstart */}
 {/* src: app@v10.4.0:fibre/client_put.go Put (hash returned only after ConfirmTx; doc comment recommends Upload with custom tx logic) */}
 {/* src: app@v10.5.0:fibre/client_config.go DetachBackgroundUploads (default true in DefaultClientConfig) */}
 {/* src: app@v10.5.0:fibre/client_upload.go Upload (cancel after return does not stop past-quorum uploads when DetachBackgroundUploads is set; cancel before quorum aborts) */}
