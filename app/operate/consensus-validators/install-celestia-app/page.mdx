@@ -125,8 +125,10 @@ these binaries available.
 
 The steps below will download a binary file named `celestia-appd`.
 Depending on the setup that you choose during installation, the `celestia-appd`
-binary will be available at either:
+binary will be available in one of these locations:
 
+- The Homebrew bin directory when Go is installed with Homebrew and neither `GOBIN` nor `GOPATH` is configured
+- `$GOBIN/celestia-appd`, or the first `GOPATH` directory’s `bin/celestia-appd`, for other Go configurations
 - `$HOME/celestia-app-temp/celestia-appd`
 - `/usr/local/bin/celestia-appd`
 

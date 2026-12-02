@@ -1,40 +1,40 @@
 #!/bin/bash
 
+# ASCII art
 echo "        _        _   _                       _     "
 echo " __ ___| |___ __| |_(_)__ _ ___ _ _  ___  __| |___ "
 echo "/ _/ -_) / -_|_-<  _| / _\` |___| ' \\/ _ \\/ _\` / -_)"
 echo "\\__\\___|_\\___/__/\__|_\\__,_|   |_||_\\___/\\__,_\\___|"
 echo "                                                    "
 
+# Declare a log file and a temp directory
 LOGFILE="$HOME/celestia-node-temp/logfile.log"
 TEMP_DIR="$HOME/celestia-node-temp"
 
 usage() {
     echo "Usage: $0 -v <version>" >&2
     echo "Example: $0 -v v0.36.0" >&2
-    echo "Example: $0 -v v0.36.0-mocha" >&2
+    echo "Example: $0 -v v0.36.1-mocha" >&2
 }
 
+# Parse command line arguments
+VERSION=""
 while getopts "v:" opt; do
   case $opt in
-    v) USER_VERSION="$OPTARG"
-    ;;
-    \?) echo "Invalid option -$OPTARG" >&2
-        usage
-        exit 1
-    ;;
+    v) VERSION="$OPTARG" ;;
+    *) usage; exit 1 ;;
   esac
 done
 
-# releases/latest is the Mainnet Beta tag and skips Mocha pre-releases.
-if [ -z "${USER_VERSION:-}" ]; then
+if [ -z "$VERSION" ]; then
     usage
     exit 1
 fi
 
+# Check if the directory exists
 if [ -d "$TEMP_DIR" ]; then
     read -p "Directory $TEMP_DIR exists. Do you want to clear it out? (y/n) " -n 1 -r
-    echo
+    echo    # move to a new line
     if [[ $REPLY =~ ^[Yy]$ ]]
     then
         rm -rf "$TEMP_DIR"
@@ -42,26 +42,31 @@ if [ -d "$TEMP_DIR" ]; then
     fi
 fi
 
+# Create a temporary directory to work from
 mkdir -p "$TEMP_DIR"
 touch "$LOGFILE"
 
+# Log and print the log file location
 echo "Log file is located at: $LOGFILE" | tee -a "$LOGFILE"
 
+# Change to $TEMP_DIR and print a message
 cd "$TEMP_DIR" || exit 1
 echo "Working from temporary directory: $TEMP_DIR" | tee -a "$LOGFILE"
 
-VERSION="$USER_VERSION"
 echo "Using specified version: $VERSION" | tee -a "$LOGFILE"
 
+# Validate version format
 if [[ ! $VERSION =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.-]+)?$ ]]; then
     echo "Invalid version format: $VERSION" | tee -a "$LOGFILE"
-    echo "Version should start with vX.X.X (e.g., v0.36.0 or v0.36.0-mocha)" | tee -a "$LOGFILE"
+    echo "Version should start with vX.X.X (e.g., v0.36.0 or v0.36.1-mocha)" | tee -a "$LOGFILE"
     exit 1
 fi
 
+# Detect the operating system and architecture
 OS=$(uname -s)
 ARCH=$(uname -m)
 
+# Translate architecture to expected format
 case $ARCH in
     x86_64)
         ARCH="x86_64"
@@ -75,6 +80,7 @@ case $ARCH in
         ;;
 esac
 
+# Translate OS to expected format
 case $OS in
     Linux|Darwin)
         ;;
@@ -84,16 +90,20 @@ case $OS in
         ;;
 esac
 
+# Construct the download URL
 PLATFORM="${OS}_${ARCH}"
 URL="https://github.com/celestiaorg/celestia-node/releases/download/$VERSION/celestia-node_$PLATFORM.tar.gz"
 
+# Check if URL is valid
 if [[ ! $URL =~ ^https://github.com/celestiaorg/celestia-node/releases/download/[^/]+/celestia-node_[^/]+.tar.gz$ ]]; then
     echo "Invalid URL: $URL. Exiting." | tee -a "$LOGFILE"
     exit 1
 fi
 
+# Log and print a message
 echo "Downloading from: $URL" | tee -a "$LOGFILE"
 
+# Download the tarball
 if ! curl -L "$URL" -o "celestia-node_$PLATFORM.tar.gz" >> "$LOGFILE" 2>&1; then
     echo "Download failed. Exiting." | tee -a "$LOGFILE"
     exit 1
@@ -106,13 +116,16 @@ else
     CALCULATED_CHECKSUM=$(sha256sum "celestia-node_$PLATFORM.tar.gz" | awk '{print $1}')
 fi
 
+# Download checksums.txt
 if ! curl -L "https://github.com/celestiaorg/celestia-node/releases/download/$VERSION/checksums.txt" -o "checksums.txt" >> "$LOGFILE" 2>&1; then
     echo "Failed to download checksums. Exiting." | tee -a "$LOGFILE"
     exit 1
 fi
 
+# Find the expected checksum in checksums.txt
 EXPECTED_CHECKSUM=$(grep "celestia-node_$PLATFORM.tar.gz" checksums.txt | awk '{print $1}')
 
+# Verify the checksum
 if [ "$CALCULATED_CHECKSUM" != "$EXPECTED_CHECKSUM" ]; then
     echo "Checksum verification failed. Expected: $EXPECTED_CHECKSUM, but got: $CALCULATED_CHECKSUM. Exiting." | tee -a "$LOGFILE"
     exit 1
@@ -120,18 +133,23 @@ else
     echo "Checksum verification successful." | tee -a "$LOGFILE"
 fi
 
+# Extract the tarball to the temporary directory
 if ! tar -xzf "celestia-node_$PLATFORM.tar.gz" >> "$LOGFILE" 2>&1; then
     echo "Extraction failed. Exiting." | tee -a "$LOGFILE"
     exit 1
 fi
 
+# Log and print a message
 echo "Binary extracted to: $TEMP_DIR" | tee -a "$LOGFILE"
 
+# Remove the tarball to clean up
 rm "celestia-node_$PLATFORM.tar.gz"
 rm "checksums.txt"
 
+# Log and print a message
 echo "Temporary files cleaned up." | tee -a "$LOGFILE"
 
+# Check if Go is installed
 if command -v go >/dev/null 2>&1; then
     GOBIN=$(go env GOBIN)
     GOBIN_LABEL="Go bin directory"
@@ -139,7 +157,8 @@ if command -v go >/dev/null 2>&1; then
     # Honor an explicitly configured GOPATH before falling back to Homebrew's
     # bin directory. Homebrew leaves GOBIN unset and defaults GOPATH to
     # $HOME/go, which may not be in PATH.
-    if [ -z "$GOBIN" ] && [ -z "$GOPATH" ] && command -v brew >/dev/null 2>&1; then
+    if [ -z "$GOBIN" ] && [ -z "$GOPATH" ] && command -v brew >/dev/null 2>&1 &&
+        ! grep -qs '^GOPATH=.' "$(go env GOENV)"; then
         HOMEBREW_PREFIX=$(brew --prefix 2>/dev/null)
         if [ -n "$HOMEBREW_PREFIX" ] && [ "$(command -v go)" = "$HOMEBREW_PREFIX/bin/go" ]; then
             GOBIN="$HOMEBREW_PREFIX/bin"
@@ -149,13 +168,14 @@ if command -v go >/dev/null 2>&1; then
 
     if [ -z "$GOBIN" ]; then
         GOPATH=${GOPATH:-$(go env GOPATH)}
-        GOBIN="$GOPATH/bin"
+        GOBIN="${GOPATH%%:*}/bin"
     fi
     HAS_GO=true
 else
     HAS_GO=false
 fi
 
+# Ask the user where to install the binary
 echo ""
 if [ "$HAS_GO" = true ]; then
     echo "Where would you like to install the celestia binary?"
@@ -174,13 +194,16 @@ echo
 if [ "$HAS_GO" = true ]; then
     case $REPLY in
         1)
+            # Install to GOBIN
             mkdir -p "$GOBIN"
             mv "$TEMP_DIR/celestia" "$GOBIN/"
             chmod +x "$GOBIN/celestia"
             echo "Binary moved to $GOBIN" | tee -a "$LOGFILE"
+            # Create a symbolic link in the temporary directory
             ln -s "$GOBIN/celestia" "$TEMP_DIR/celestia"
             echo "Symbolic link created in $TEMP_DIR" | tee -a "$LOGFILE"
             echo ""
+            # Check if GOBIN is in PATH
             if [[ ":$PATH:" != *":$GOBIN:"* ]]; then
                 echo "NOTE: $GOBIN is not in your PATH. You may want to add it by adding this line to your ~/.bashrc or ~/.zshrc:"
                 echo "export PATH=\$PATH:$GOBIN"
@@ -189,14 +212,17 @@ if [ "$HAS_GO" = true ]; then
             echo "You can now run celestia from anywhere (if $GOBIN is in your PATH)." | tee -a "$LOGFILE"
             ;;
         2)
+            # Install to /usr/local/bin
             sudo mv "$TEMP_DIR/celestia" /usr/local/bin/
             echo "Binary moved to /usr/local/bin" | tee -a "$LOGFILE"
+            # Create a symbolic link in the temporary directory
             ln -s /usr/local/bin/celestia "$TEMP_DIR/celestia"
             echo "Symbolic link created in $TEMP_DIR" | tee -a "$LOGFILE"
             echo ""
             echo "You can now run celestia from anywhere." | tee -a "$LOGFILE"
             ;;
         3)
+            # Keep in current directory
             chmod +x "$TEMP_DIR/celestia"
             echo "Binary kept in $TEMP_DIR" | tee -a "$LOGFILE"
             echo "You can run celestia from this directory using ./celestia" | tee -a "$LOGFILE"
@@ -211,14 +237,17 @@ if [ "$HAS_GO" = true ]; then
 else
     case $REPLY in
         1)
+            # Install to /usr/local/bin
             sudo mv "$TEMP_DIR/celestia" /usr/local/bin/
             echo "Binary moved to /usr/local/bin" | tee -a "$LOGFILE"
+            # Create a symbolic link in the temporary directory
             ln -s /usr/local/bin/celestia "$TEMP_DIR/celestia"
             echo "Symbolic link created in $TEMP_DIR" | tee -a "$LOGFILE"
             echo ""
             echo "You can now run celestia from anywhere." | tee -a "$LOGFILE"
             ;;
         2)
+            # Keep in current directory
             chmod +x "$TEMP_DIR/celestia"
             echo "Binary kept in $TEMP_DIR" | tee -a "$LOGFILE"
             echo "You can run celestia from this directory using ./celestia" | tee -a "$LOGFILE"
@@ -236,28 +265,28 @@ echo ""
 echo "To check its version and see the menu, execute the following command:" | tee -a "$LOGFILE"
 if [ "$HAS_GO" = true ]; then
     case $REPLY in
-        1)
+        1)  # Go bin installation
             echo "celestia version && celestia --help" | tee -a "$LOGFILE"
             ;;
-        2)
+        2)  # System bin installation
             echo "celestia version && celestia --help" | tee -a "$LOGFILE"
             ;;
-        3)
+        3)  # Current directory
             echo "$TEMP_DIR/celestia version && $TEMP_DIR/celestia --help" | tee -a "$LOGFILE"
             ;;
-        *)
+        *)  # Invalid choice (kept in temp dir)
             echo "$TEMP_DIR/celestia version && $TEMP_DIR/celestia --help" | tee -a "$LOGFILE"
             ;;
     esac
 else
     case $REPLY in
-        1)
+        1)  # System bin installation
             echo "celestia version && celestia --help" | tee -a "$LOGFILE"
             ;;
-        2)
+        2)  # Current directory
             echo "$TEMP_DIR/celestia version && $TEMP_DIR/celestia --help" | tee -a "$LOGFILE"
             ;;
-        *)
+        *)  # Invalid choice (kept in temp dir)
             echo "$TEMP_DIR/celestia version && $TEMP_DIR/celestia --help" | tee -a "$LOGFILE"
             ;;
     esac
