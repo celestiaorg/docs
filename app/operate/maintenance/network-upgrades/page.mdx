@@ -39,10 +39,10 @@ The upgrade process can be broken down into a few steps:
 
 ## v11 (emergency release)
 
-Mocha activated celestia-app `{{mochaVersions['app-latest-tag']}}` at
+Mocha activated celestia-app `v11.0.0-mocha` at
 [height 2,760,281](https://testnet.celestia.explorers.guru/block/2760281)
 on 2026/11/19 10:11:55 UTC. The
-[emergency release](https://github.com/celestiaorg/celestia-app/releases/tag/{{mochaVersions['app-latest-tag']}})
+[emergency release](https://github.com/celestiaorg/celestia-app/releases/tag/v11.0.0-mocha)
 was cut from `v10.x`, not `main`; see
 [celestia-app#8617](https://github.com/celestiaorg/celestia-app/pull/8617).
 The block pacing and Fibre registration changes on `main` belong to v12.
@@ -86,7 +86,7 @@ No configuration changes are required.
    validator's `fibre` binary with the verified binaries.
 4. Restart with the existing home directories and database.
 
-For source builds, use Go 1.26.10. The release's Makefile downloads that
+For source builds, use Go 1.26.11. The release's Makefile downloads that
 toolchain automatically if a different Go version is installed.
 
 App version 11 is already active on Mocha, so validators do not need to
