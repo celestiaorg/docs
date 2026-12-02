@@ -111,8 +111,28 @@ celestia-core gRPC listener that `grpc_laddr` sets in the `[rpc]` section of
 `config.toml`. That listener is a separate service on port `9098` by default.
 Leave it on its own port.
 
+celestia-app v11 refuses to start if `grpc_laddr` is empty. Older
+configurations can have `grpc_laddr = ""`. If yours does, set it under `[rpc]`
+in `~/.celestia-app/config/config.toml` before you restart the consensus node:
+
+```toml
+[rpc]
+grpc_laddr = "tcp://127.0.0.1:9098"
+```
+
+The bridge node still connects to application gRPC on port `9090`.
+
 If you use an endpoint from a provider, use the host and gRPC port that the
-provider lists.
+provider lists. celestia-node connects over plaintext by default. If the
+provider requires TLS, pass `--core.tls` alongside `--core.ip` and
+`--core.port` when you initialize and start the bridge node. For example, the
+[public Mocha endpoint](/operate/networks/mocha-testnet#public-rpc-endpoint)
+serves gRPC over TLS on port `9090`:
+
+```sh
+celestia bridge start --core.ip public-endpoint.celestia-mocha.quiknode.pro \
+    --core.port 9090 --core.tls --p2p.network mocha
+```
 
 If you run your own consensus node, enable application gRPC before you
 initialize the bridge node. celestia-app disables it by default. In
