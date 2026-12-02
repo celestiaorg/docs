@@ -190,6 +190,8 @@ export default function RPCDocumentation() {
 
   if (!spec) return null;
 
+  const releaseTag = spec.info.version.startsWith('v') ? spec.info.version : `v${spec.info.version}`;
+
   return (
     <div className="rpc-api">
       {/* Description and Controls */}
@@ -198,12 +200,12 @@ export default function RPCDocumentation() {
           <div className="rpc-api__intro">
             Showing the OpenRPC schema for{' '}
             <a
-              href={`https://github.com/celestiaorg/celestia-node/releases/tag/${spec.info.version}`}
+              href={`https://github.com/celestiaorg/celestia-node/releases/tag/${releaseTag}`}
               target='_blank'
               rel='noopener noreferrer'
               className="rpc-api__link"
             >
-              celestia-node {spec.info.version}
+              celestia-node {releaseTag}
             </a>
             .
           </div>
