@@ -12,6 +12,10 @@ description: Monitor a Fibre client and tell your own problems from network prob
 - **celestia-node:** start the node with `--metrics --metrics.endpoint <metrics_endpoint>`.
   See [node metrics](/operate/data-availability/metrics).
 
+{/* src: app@v10.4.0:fibre/client_config.go Validate (Meter defaults to otel.Meter("fibre-client")) */}
+{/* src: node@v0.34.4:nodebuilder/settings.go (otel.SetMeterProvider) */}
+{/* src: docs:/operate/data-availability/metrics */}
+
 ## What to watch
 
 | Signal | Where to get it | Alert when |
@@ -28,6 +32,10 @@ description: Monitor a Fibre client and tell your own problems from network prob
 `EventPaymentPromiseTimeout` means one of your promises was charged without a
 normal settlement. Usually an upload failed after the promise had already
 reached validators.
+
+{/* src: app@v10.4.0:fibre/client_metrics.go; docs:/operate/consensus-validators/fibre/metrics "Client metrics" */}
+{/* src: node@v0.34.4:fibre/metrics.go, fibre/account_metrics.go */}
+{/* src: app@v10.4.0:x/fibre/README.md "Events" */}
 
 ## Your problem or the network's?
 
@@ -50,3 +58,8 @@ Cross-check with:
   [community dashboards](/operate/consensus-validators/fibre/metrics#community-dashboards):
   Valopers (registered providers and reachability) and Tensile (endpoint
   reachability and whether validators serve their rows)
+
+{/* src: app@v10.4.0:fibre/server_upload.go verifyPromise ("payment promise chain ID mismatch"); app@v10.4.0:x/fibre/keeper/keeper.go:405 (creation_timestamp future) */}
+{/* src: app@v10.4.0:fibre/validator/signature_set.go NotEnoughSignaturesError */}
+{/* src: app@v10.4.0:fibre/server_upload.go ("fibre storage budget exceeded", RetryInfo) */}
+{/* src: docs:/operate/consensus-validators/fibre/metrics "Community dashboards"; docs: app/_meta.js (status.celestia.org) */}

@@ -26,5 +26,9 @@ node scripts/check-cloudflare-deployment.mjs https://docs.celestia.org
 - **Crawler challenges:** inspect Cloudflare Security Events for the scanner
   timestamp and Ray ID. Adjust only the responsible rule and rescan; a successful
   Pages deployment does not resolve WAF challenges.
-- **DNS or certificate failure:** check domain association, CNAME, CAA restrictions
-  and any conflicting Cloudflare rules before retrying.
+- **DNS or certificate failure:** In the production Pages project, check that
+  `docs.celestia.org` is listed under **Custom domains**. If it is missing,
+  associate it there before changing DNS. For external DNS, point the `docs`
+  CNAME at the project's `<project>.pages.dev` hostname. Check certificate
+  status, CAA restrictions and conflicting rules before retrying.
+  [Cloudflare custom domains](https://developers.cloudflare.com/pages/configuration/custom-domains/)
