@@ -127,12 +127,9 @@ provider lists. celestia-node connects over plaintext by default. If the
 provider requires TLS, pass `--core.tls` alongside `--core.ip` and
 `--core.port` when you initialize and start the bridge node. For example, the
 [public Mocha endpoint](/operate/networks/mocha-testnet#public-rpc-endpoint)
-serves gRPC over TLS on port `9090`:
-
-```sh
-celestia bridge start --core.ip public-endpoint.celestia-mocha.quiknode.pro \
-    --core.port 9090 --core.tls --p2p.network mocha
-```
+serves gRPC over TLS on port `9090`. The Mocha example in
+[Run the bridge node](/operate/data-availability/bridge-node#run-the-bridge-node)
+connects to it.
 
 If you run your own consensus node, enable application gRPC before you
 initialize the bridge node. celestia-app disables it by default. In
@@ -217,10 +214,13 @@ Start the bridge node with a connection to a consensus node's gRPC endpoint, whi
   </Tabs.Tab>
 </Tabs>
 
-Here is an example of starting the bridge node on Mocha:
+Here is an example of starting the bridge node on Mocha with the
+[public Mocha endpoint](/operate/networks/mocha-testnet#public-rpc-endpoint),
+which requires `--core.tls`:
 
 ```sh
-celestia bridge start --core.ip <consensus_endpoint> --core.port 9090 --p2p.network mocha
+celestia bridge start --core.ip public-endpoint.celestia-mocha.quiknode.pro \
+    --core.port 9090 --core.tls --p2p.network mocha
 ```
 
 Add `--archival` to this command if you need to retain historical headers and
