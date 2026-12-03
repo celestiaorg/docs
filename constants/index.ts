@@ -1,27 +1,7 @@
-// Import directly from JSON files - single source of truth
 import mainnetVersionsJson from './mainnet_versions.json';
 import mochaVersionsJson from './mocha_versions.json';
 import constantsJson from './general.json';
 
-// Export with type assertions
-export const mainnetVersions = mainnetVersionsJson as {
-    "app-latest-tag": string;
-    "app-latest-sha": string;
-    "node-latest-tag": string;
-    "node-latest-sha": string;
-};
-
-export const mochaVersions = mochaVersionsJson as {
-    "app-latest-tag": string;
-    "app-latest-sha": string;
-    "node-latest-tag": string;
-    "node-latest-sha": string;
-};
-
-export const constants = constantsJson as {
-    golangNodeMainnet: string;
-    golangNodeMocha: string;
-    mainnetChainId: string;
-    mochaChainId: string;
-    bridgeStorageWindowHours: number;
-};
+export const mainnetVersions = mainnetVersionsJson;
+export const mochaVersions = mochaVersionsJson;
+export const constants = constantsJson;
