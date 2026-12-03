@@ -100,6 +100,61 @@ Install the `celestia-node` binary, which will be used to run the bridge node.
 
 Follow the tutorial for [installing `celestia-node`](/operate/data-availability/install-celestia-node).
 
+### Prepare the consensus endpoint
+
+A bridge node connects to a consensus node over gRPC. Set the endpoint with
+`--core.ip` and `--core.port`. The port defaults to `9090`.
+
+The bridge node uses the application gRPC server of the consensus node. This
+server is configured in the `[grpc]` section of `app.toml`. It is not the
+celestia-core gRPC listener that `grpc_laddr` sets in the `[rpc]` section of
+`config.toml`. That listener is a separate service on port `9098` by default.
+Leave it on its own port.
+
+celestia-app v11 refuses to start if `grpc_laddr` is empty. Older
+configurations can have `grpc_laddr = ""`. If yours does, set it under `[rpc]`
+in `~/.celestia-app/config/config.toml` before you restart the consensus node:
+
+```toml
+[rpc]
+grpc_laddr = "tcp://127.0.0.1:9098"
+```
+
+The bridge node still connects to application gRPC on port `9090`.
+
+If you use an endpoint from a provider, use the host and gRPC port that the
+provider lists. celestia-node connects over plaintext by default. If the
+provider requires TLS, pass `--core.tls` alongside `--core.ip` and
+`--core.port` when you initialize and start the bridge node. For example, the
+[public Mocha endpoint](/operate/networks/mocha-testnet#public-rpc-endpoint)
+serves gRPC over TLS on port `9090`. The Mocha example in
+[Run the bridge node](/operate/data-availability/bridge-node#run-the-bridge-node)
+connects to it.
+
+If you run your own consensus node, enable application gRPC before you
+initialize the bridge node. celestia-app disables it by default. In
+`~/.celestia-app/config/app.toml`, set:
+
+```toml
+[grpc]
+# Enable defines if the gRPC server should be enabled.
+enable = true
+# Address defines the gRPC server address to bind to.
+address = "localhost:9090"
+```
+
+The `localhost:9090` address only accepts connections from the same machine.
+Use it when the bridge node and the consensus node share a host, with
+`--core.ip localhost`. If the bridge node runs on another machine, bind
+`address` to an interface that the bridge node can reach, such as
+`<consensus_node_private_ip>:9090`, and allow the bridge node through your
+firewall on that port. See the
+[celestia-app ports](/operate/consensus-validators/install-celestia-app#ports)
+for details.
+
+Restart the consensus node after you change `app.toml`. Without application
+gRPC, the bridge node cannot connect to the consensus node.
+
 ### Initialize the bridge node
 
 Run the following:
@@ -159,28 +214,21 @@ Start the bridge node with a connection to a consensus node's gRPC endpoint, whi
   </Tabs.Tab>
 </Tabs>
 
-Here is an example of starting the bridge node on Mocha:
+Here is an example of starting the bridge node on Mocha with the
+[public Mocha endpoint](/operate/networks/mocha-testnet#public-rpc-endpoint),
+which requires `--core.tls`:
 
 ```sh
-celestia bridge start --core.ip <consensus_endpoint> --core.port 9090 --p2p.network mocha
+celestia bridge start --core.ip public-endpoint.celestia-mocha.quiknode.pro \
+    --core.port 9090 --core.tls --p2p.network mocha
 ```
 
 Add `--archival` to this command if you need to retain historical headers and
 data.
 
-<Callout type="info">
-If you're connecting your bridge node to a localhost consensus node (`--core.ip localhost` or `--core.ip 127.0.0.1`), ensure that gRPC is enabled in your consensus node's `app.toml` configuration file. Look for the `[grpc]` section and verify that `enable = true` is set:
-</Callout>
+If the bridge node cannot connect to the consensus node, check the
+[consensus endpoint requirements](/operate/data-availability/bridge-node#prepare-the-consensus-endpoint).
 
-```toml
-[grpc]
-# Enable defines if the gRPC server should be enabled.
-enable = true
-# Address defines the gRPC server address to bind to.
-address = "localhost:9090"
-```
-
-Without proper gRPC configuration, the bridge node will not be able to connect to the consensus node.
 </Steps>
 
 You can create your key for your node by [following the `cel-key` instructions](/operate/keys-wallets/celestia-node-key).
