@@ -71,7 +71,7 @@ Set seeds in the `$HOME/.celestia-app/config/config.toml` file:
 <NetworkTabs items={['Mainnet Beta', 'Mocha']} storageKey="consensus-node-network">
   <Tabs.Tab>
     ```bash
-    SEEDS=$(curl -sL https://raw.githubusercontent.com/celestiaorg/networks/master/{{constants['mainnetChainId']}}/seeds.txt | tr '\n' ',')
+    SEEDS=$(curl -sL https://raw.githubusercontent.com/celestiaorg/networks/main/{{constants['mainnetChainId']}}/seeds.txt | tr '\n' ',')
     echo $SEEDS
     sed -i.bak -e "s/^seeds *=.*/seeds = \"$SEEDS\"/" $HOME/.celestia-app/config/config.toml
     ```

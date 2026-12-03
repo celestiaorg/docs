@@ -114,7 +114,7 @@ Download the seed list for the selected network and update
 `$APP_HOME/config/config.toml`:
 
 ```bash
-SEEDS=$(curl -fsSL "https://raw.githubusercontent.com/celestiaorg/networks/master/${CHAIN_ID}/seeds.txt" | tr '\n' ',' | sed 's/,$//')
+SEEDS=$(curl -fsSL "https://raw.githubusercontent.com/celestiaorg/networks/main/${CHAIN_ID}/seeds.txt" | tr '\n' ',' | sed 's/,$//')
 printf '%s' "$SEEDS" | grep -Eq '^[A-Za-z0-9@:,._-]+$' &&
   sed -i.bak -e "s/^seeds *=.*/seeds = \"$SEEDS\"/" "$APP_HOME/config/config.toml"
 ```
