@@ -301,15 +301,7 @@ celestia-appd tx slashing unjail --from <validator wallet>\
 
 ## How to export logs with SystemD
 
-You can export your logs if you are running
-a SystemD service with the following command:
-
-```sh
-sudo journalctl -u <your systemd service> -S yesterday > node_logs.txt
-sudo journalctl -u <your systemd service> -S today > node_logs.txt
-# This command outputs the last 1 million lines!
-sudo journalctl -u <your systemd service> -n 1000000 > node_logs.txt
-```
+See [How to export logs with SystemD](/operate/maintenance/systemd/#how-to-export-logs-with-systemd).
 
 ## Signing genesis for a new network
 

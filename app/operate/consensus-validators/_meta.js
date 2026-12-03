@@ -7,7 +7,6 @@ const meta = {
   "cli-reference": "CLI commands reference",
   slashing: "Slashing & jailing",
   metrics: "Metrics & monitoring",
-  "upgrade-monitor": "Upgrade monitoring",
   "foundation-delegation-program": "Foundation delegation program",
 };
 
