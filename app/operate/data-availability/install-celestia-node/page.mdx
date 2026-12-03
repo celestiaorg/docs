@@ -113,8 +113,8 @@ Installing a pre-built binary is the fastest way to get started with your Celest
 
 The installation script will download a binary file named `celestia`. Depending on your environment and chosen installation option, the `celestia` binary will be available at one of these locations:
 
-- The Homebrew bin directory (usually `/opt/homebrew/bin/celestia` on Apple silicon or `/usr/local/bin/celestia` on Intel Macs) when Go is installed with Homebrew
-- `$GOBIN/celestia`, or `$GOPATH/bin/celestia` when `GOBIN` is unset, for other Go installations
+- The Homebrew bin directory (usually `/opt/homebrew/bin/celestia` on Apple silicon or `/usr/local/bin/celestia` on Intel Macs) when Go is installed with Homebrew and neither `GOBIN` nor `GOPATH` is configured
+- `$GOBIN/celestia`, or the first `GOPATH` directory’s `bin/celestia`, for other Go configurations
 - `/usr/local/bin/celestia`
 - `$HOME/celestia-node-temp/celestia`
 
@@ -141,10 +141,8 @@ Pass the `-v` flag to install the recommended version for your network:
 </NetworkTabs>
 
 <Callout type="warning">
-If you omit `-v`, the script installs the
-[latest stable GitHub release](https://github.com/celestiaorg/celestia-node/releases/latest).
-This does not select a version for your network and excludes releases marked as
-pre-releases, including Mocha releases. Use the network-specific command above.
+The script requires `-v`. Without that flag it prints usage and exits.
+Use the command for Mainnet Beta or Mocha above.
 </Callout>
 
 The script will:
@@ -154,7 +152,7 @@ The script will:
 3. Verify the checksum for security
 4. Provide installation location options based on your environment:
    - If Go is installed:
-     - Detected Go bin directory (the Homebrew bin directory when Go is installed with Homebrew, otherwise `$GOBIN` or `$GOPATH/bin`)
+     - Detected Go or Homebrew bin directory
      - System bin directory (`/usr/local/bin`)
      - Keep in current directory
    - If Go is not installed:

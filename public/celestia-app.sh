@@ -13,13 +13,14 @@ LOGFILE="$HOME/celestia-app-temp/logfile.log"
 TEMP_DIR="$HOME/celestia-app-temp"
 
 # Parse command line arguments
+USER_VERSION=""
 while getopts "v:" opt; do
   case $opt in
     v) USER_VERSION="$OPTARG"
     ;;
     \?) echo "Invalid option -$OPTARG" >&2
         echo "Usage: $0 [-v version]"
-        echo "Example: $0 -v v0.11.0"
+        echo "Example: $0 -v v11.0.0"
         exit 1
     ;;
   esac
@@ -66,7 +67,7 @@ fi
 # Validate version format
 if [[ ! $VERSION =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.-]+)?$ ]]; then
     echo "Invalid version format: $VERSION" | tee -a "$LOGFILE"
-    echo "Version should start with vX.X.X (e.g., v3.8.1 or v3.8.1-mocha)" | tee -a "$LOGFILE"
+    echo "Version should start with vX.X.X (e.g., v11.0.0 or v11.0.1-mocha)" | tee -a "$LOGFILE"
     exit 1
 fi
 
@@ -159,8 +160,25 @@ echo "Temporary files cleaned up." | tee -a "$LOGFILE"
 
 # Check if Go is installed
 if command -v go >/dev/null 2>&1; then
-    GOPATH=${GOPATH:-$(go env GOPATH)}
-    GOBIN="$GOPATH/bin"
+    GOBIN=$(go env GOBIN)
+    GOBIN_LABEL="Go bin directory"
+
+    # Honor an explicitly configured GOPATH before falling back to Homebrew's
+    # bin directory. Homebrew leaves GOBIN unset and defaults GOPATH to
+    # $HOME/go, which may not be in PATH.
+    if [ -z "$GOBIN" ] && [ -z "$GOPATH" ] && command -v brew >/dev/null 2>&1 &&
+        ! grep -qs '^GOPATH=.' "$(go env GOENV)"; then
+        HOMEBREW_PREFIX=$(brew --prefix 2>/dev/null)
+        if [ -n "$HOMEBREW_PREFIX" ] && [ "$(command -v go)" = "$HOMEBREW_PREFIX/bin/go" ]; then
+            GOBIN="$HOMEBREW_PREFIX/bin"
+            GOBIN_LABEL="Homebrew bin directory"
+        fi
+    fi
+
+    if [ -z "$GOBIN" ]; then
+        GOPATH=${GOPATH:-$(go env GOPATH)}
+        GOBIN="${GOPATH%%:*}/bin"
+    fi
     HAS_GO=true
 else
     HAS_GO=false
@@ -170,7 +188,7 @@ fi
 echo ""
 if [ "$HAS_GO" = true ]; then
     echo "Where would you like to install the celestia-appd binary?"
-    echo "1) Go bin directory ($GOBIN) [Recommended]"
+    echo "1) $GOBIN_LABEL ($GOBIN) [Recommended]"
     echo "2) System bin directory (/usr/local/bin)"
     echo "3) Keep in current directory ($TEMP_DIR)"
 else

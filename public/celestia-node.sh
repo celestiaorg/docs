@@ -11,18 +11,25 @@ echo "                                                    "
 LOGFILE="$HOME/celestia-node-temp/logfile.log"
 TEMP_DIR="$HOME/celestia-node-temp"
 
+usage() {
+    echo "Usage: $0 -v <version>" >&2
+    echo "Example: $0 -v v0.36.0" >&2
+    echo "Example: $0 -v v0.36.1-mocha" >&2
+}
+
 # Parse command line arguments
+VERSION=""
 while getopts "v:" opt; do
   case $opt in
-    v) USER_VERSION="$OPTARG"
-    ;;
-    \?) echo "Invalid option -$OPTARG" >&2
-        echo "Usage: $0 [-v version]"
-        echo "Example: $0 -v v0.11.0"
-        exit 1
-    ;;
+    v) VERSION="$OPTARG" ;;
+    *) usage; exit 1 ;;
   esac
 done
+
+if [ -z "$VERSION" ]; then
+    usage
+    exit 1
+fi
 
 # Check if the directory exists
 if [ -d "$TEMP_DIR" ]; then
@@ -46,26 +53,12 @@ echo "Log file is located at: $LOGFILE" | tee -a "$LOGFILE"
 cd "$TEMP_DIR" || exit 1
 echo "Working from temporary directory: $TEMP_DIR" | tee -a "$LOGFILE"
 
-# Set VERSION based on user input or fetch latest
-if [ -n "$USER_VERSION" ]; then
-    VERSION="$USER_VERSION"
-    echo "Using specified version: $VERSION" | tee -a "$LOGFILE"
-else
-    # Fetch the latest release tag from GitHub
-    VERSION=$(curl -s "https://api.github.com/repos/celestiaorg/celestia-node/releases/latest" | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/')
-
-    # Check if VERSION is empty
-    if [ -z "$VERSION" ]; then
-        echo "Failed to fetch the latest version. Exiting." | tee -a "$LOGFILE"
-        exit 1
-    fi
-    echo "Using latest version: $VERSION" | tee -a "$LOGFILE"
-fi
+echo "Using specified version: $VERSION" | tee -a "$LOGFILE"
 
 # Validate version format
 if [[ ! $VERSION =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.-]+)?$ ]]; then
     echo "Invalid version format: $VERSION" | tee -a "$LOGFILE"
-    echo "Version should start with vX.X.X (e.g., v0.11.0 or v0.21.9-network)" | tee -a "$LOGFILE"
+    echo "Version should start with vX.X.X (e.g., v0.36.0 or v0.36.1-mocha)" | tee -a "$LOGFILE"
     exit 1
 fi
 
@@ -164,7 +157,8 @@ if command -v go >/dev/null 2>&1; then
     # Honor an explicitly configured GOPATH before falling back to Homebrew's
     # bin directory. Homebrew leaves GOBIN unset and defaults GOPATH to
     # $HOME/go, which may not be in PATH.
-    if [ -z "$GOBIN" ] && [ -z "$GOPATH" ] && command -v brew >/dev/null 2>&1; then
+    if [ -z "$GOBIN" ] && [ -z "$GOPATH" ] && command -v brew >/dev/null 2>&1 &&
+        ! grep -qs '^GOPATH=.' "$(go env GOENV)"; then
         HOMEBREW_PREFIX=$(brew --prefix 2>/dev/null)
         if [ -n "$HOMEBREW_PREFIX" ] && [ "$(command -v go)" = "$HOMEBREW_PREFIX/bin/go" ]; then
             GOBIN="$HOMEBREW_PREFIX/bin"
@@ -174,7 +168,7 @@ if command -v go >/dev/null 2>&1; then
 
     if [ -z "$GOBIN" ]; then
         GOPATH=${GOPATH:-$(go env GOPATH)}
-        GOBIN="$GOPATH/bin"
+        GOBIN="${GOPATH%%:*}/bin"
     fi
     HAS_GO=true
 else
