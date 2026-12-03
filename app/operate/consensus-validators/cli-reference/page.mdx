@@ -171,33 +171,10 @@ celestia-appd tx gov vote <proposal id> <option> \
     --from <wallet> --chain-id <chain-id>
 ```
 
-> **Unreleased v11:** celestia-app v11 rejects gov v1beta1 `MsgSubmitProposal`
-> and `MsgExecLegacyContent` in the ante handler, including inside a gov v1
-> `MsgSubmitProposal`. See
-> [rejected message types](/operate/maintenance/network-upgrades#rejected-message-types)
-> before using `submit-legacy-proposal` or the v1beta1 examples below.
-
-To submit a proposal, there are two commands that can be used. The first is the
-legacy command, which is the recommended way to submit a proposal.
-
-To change the max validators to 105, one would first save this JSON file:
-
-```json
-{
-  "title": "Staking Param Change",
-  "description": "Update max validators",
-  "changes": [
-    {
-      "subspace": "staking",
-      "key": "MaxValidators",
-      "value": 105
-    }
-  ],
-  "deposit": "1000000000utia"
-}
-```
-
-Then you can submit the proposal with:
+To submit a proposal, save the proposal and its `sdk.Msg` messages in a JSON
+file. Parameter changes use the `MsgUpdateParams` message of the module that
+owns the parameter. The message replaces all of the module's parameters, so
+query the current values first and change only the ones you need:
 
 ```sh
 celestia-appd q staking params

@@ -621,6 +621,112 @@ again after rejoining the bonded set if your entry was removed.
 > proxies whose metadata exceeds this limit are rejected. See
 > [celestia-app#8358](https://github.com/celestiaorg/celestia-app/pull/8358).
 
+## Health and readiness
+
+Starting with celestia-app `v10.5.0` / `v10.5.0-mocha`, Fibre exposes the
+standard gRPC health service on `server_listen_address` (default port `7980`).
+The service name selects the check:
+
+| Service name | Meaning |
+|---|---|
+| `fibre-liveness` | Liveness: the process is running and answering requests. |
+| `""` (default) or `celestia.fibre.v1.Fibre` | Readiness: startup completed and all dependency checks passed. |
+
+Readiness reports whether dependencies for new uploads and discovery are
+healthy. It is diagnostic: a not-ready status does not gate uploads or
+downloads. Downloads of stored shards can continue while the app node or
+signer is unavailable.
+
+### Run health probes
+
+Install `grpc_health_probe` if needed:
+
+```bash
+go install github.com/grpc-ecosystem/grpc-health-probe@latest
+```
+
+Probe the local Fibre listener, adjusting the address if configured differently:
+
+```bash
+# Readiness
+grpc_health_probe -addr=127.0.0.1:7980 -tls -tls-no-verify
+
+# Liveness
+grpc_health_probe -addr=127.0.0.1:7980 -tls -tls-no-verify -service=fibre-liveness
+```
+
+Fibre uses TLS with a self-signed identity certificate, so these probes skip
+certificate verification. They do not verify the validator's TLS identity.
+The probe exits with status `0` for `SERVING`. The server supports the gRPC
+health `Check` method, not `Watch`.
+
+### Readiness checks and actions
+
+Checks run sequentially in the order below. Each check has a `probe_timeout`;
+after a cycle, Fibre waits `check_interval` before starting the next one.
+Health requests read the latest results without rerunning the checks. All six
+checks must pass. Logs report changes with the check name, reason code, and
+an action message.
+
+| Check | Failure reason codes | Action |
+|---|---|---|
+| `app` | `app_unreachable`, `app_syncing`, `chain_stalled`, `chain_id_mismatch` | Check `app_grpc_address`, node availability, sync progress, and latest block time. Confirm the chain ID matches the one at Fibre startup. |
+| `fibre_module` | `fibre_module_unavailable`, `app_unreachable` | Point `app_grpc_address` at application gRPC on a chain with Fibre enabled; check the node can answer module queries. |
+| `signer` | `signer_unreachable`, `signer_key_changed` | Check the signer and its connection settings. If the public key changed, confirm the validator key and restart Fibre. |
+| `validator` | `validator_not_active`, `app_unreachable` | Confirm the validator is bonded in the active set and the app node can return that set. |
+| `registration` | `provider_not_registered`, `provider_host_invalid`, `app_unreachable` | Check the app connection and [register a valid public host](#register-the-public-address) in `host:port` form. |
+| `store` | `store_failed` | A small metadata-store write or read failed. Check free disk space and store-directory permissions. |
+
+The `signer` check retrieves the public key; it does not test signing a
+payment promise. The `store` check tests the local metadata database, not a
+full shard upload to the storage backend.
+
+### Health configuration
+
+The `[health]` table in `<fibre_home>/config/server_config.toml` accepts
+duration strings. These are the defaults:
+
+```toml
+[health]
+check_interval = "10s"
+probe_timeout = "3s"
+max_block_age = "2m"
+```
+
+`max_block_age` is the oldest acceptable latest block before `app` reports
+`chain_stalled`. Set it according to the network's block time.
+
+On upgrade, use the new celestia-app binary to add the table and other missing
+settings. Substitute your actual home directories:
+
+```bash
+celestia-appd config sync --home <app_home> --fibre-home <fibre_home> --dry-run
+celestia-appd config sync --home <app_home> --fibre-home <fibre_home>
+```
+
+Config sync preserves existing values and creates backups before changes;
+missing files are skipped. Sync is recommended, but the health defaults also
+apply when the table is absent. Restart Fibre after editing its configuration.
+
+### Probe limits and process lifecycle
+
+Local probes cannot confirm that the registered public `host:port` is
+reachable from outside your network or that a real upload succeeds. Check
+the public address from another machine and separately run a small upload
+canary with a funded escrow account.
+
+In these releases, the server's idle connection timeout decreases from
+5 minutes to 30 seconds; the client idle timeout is 20 seconds. Clients
+reconnect on the next request, so custom clients must tolerate idle disconnects.
+
+An unexpected gRPC server exit now terminates Fibre with a non-zero exit
+status. Use `Restart=on-failure` in the Fibre systemd service, as in the
+[systemd examples](/operate/maintenance/systemd), so the supervisor restarts
+it. Graceful shutdown publishes `NOT_SERVING` before draining requests.
+
+See the [v10.5.0 health reference](https://github.com/celestiaorg/celestia-app/blob/v10.5.0/fibre/cmd/README.md#health)
+for the release-specific behaviour.
+
 ## Transport security (TLS)
 
 Fibre v10 and v11 encrypt client connections with TLS. At startup the
