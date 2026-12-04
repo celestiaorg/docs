@@ -79,3 +79,23 @@ Use an MPP-compatible client with `https://mpp.celenium.io`. The
 routes and payment requirements; the MPPscan listing includes an AgentCash setup
 command. Requests to paid routes without payment return HTTP
 `402 Payment Required`.
+
+## CoinStats API
+
+The [CoinStats API](https://coinstats.app/api?utm_source=celestia&utm_medium=ecosystem_listing)
+returns Celestia Mainnet Beta wallet balances over REST, including staked TIA
+and pending staking rewards, alongside crypto prices and market data from 200+
+exchanges. Requests need an API key in the `X-API-KEY` header. The free plan
+includes 20,000 credits per month.
+
+Query a Mainnet Beta wallet with the `celestia-wallet` connection ID:
+
+```bash
+curl -s -H "X-API-KEY: <api_key>" \
+  "https://api.coinstats.app/v1/wallet/balance?address=<wallet_address>&connectionId=celestia-wallet"
+```
+
+Each token in the response includes its name, symbol, amount, and price. The
+[wallet API reference](https://coinstats.app/api-docs/wallet/other-chains)
+covers supported networks, connection IDs, and credit costs. Mocha is not
+supported.
