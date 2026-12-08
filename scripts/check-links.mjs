@@ -603,7 +603,7 @@ Examples:
   node scripts/check-links.mjs --all --report=link-report.md
 
 Exit codes:
-  0 - All links are valid
+  0 - No broken links found among the links checked
   1 - Broken links found
 `);
 }
@@ -850,10 +850,10 @@ async function main() {
     process.exit(1);
   } else if (!checkExternal) {
     console.log('\n✅ All checked links are valid. External links were skipped.');
-    process.exit(0);
+  } else if (report.skipped.length) {
+    console.log(`\n✅ No broken links found. External links skipped: ${report.skipped.length}.`);
   } else {
-    console.log('\n✅ All links are valid!');
-    process.exit(0);
+    console.log('\n✅ All checked links are valid.');
   }
 }
 
