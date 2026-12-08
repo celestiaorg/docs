@@ -70,7 +70,7 @@ export default defineConfig({
   sidebar: {
     '/': [
       { text: 'Learn', link: '/learn/celestia-101/data-availability' },
-      { text: 'Build', link: '/build/post-retrieve-blob/overview' },
+      { text: 'Build', link: '/build/developers' },
       { text: 'Operate', link: '/operate/getting-started/overview' },
     ],
     '/learn': await sidebarFor('app/learn', '/learn'),
