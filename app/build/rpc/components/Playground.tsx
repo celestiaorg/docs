@@ -35,7 +35,6 @@ const sendRequest = async (
     let connectionEstablished = false;
     let connectionClosed = false;
 
-    // Add timeout to prevent hanging requests
     const connectionTimeout = setTimeout(() => {
       if (!connectionEstablished && !connectionClosed) {
         connectionClosed = true;
@@ -43,7 +42,6 @@ const sendRequest = async (
       }
     }, 10000); // 10 second timeout
 
-    // Enhanced error handling for WebSocket connection
     transport.connection.onerror = (error: Event) => {
       console.error('WebSocket connection error:', error);
       if (!connectionEstablished && !connectionClosed) {
@@ -70,7 +68,6 @@ const sendRequest = async (
     const requestManager = new RequestManager([transport]);
     const client = new Client(requestManager);
 
-    // Parse and send the request
     try {
       const { method, params } = JSON.parse(request);
 
@@ -87,7 +84,6 @@ const sendRequest = async (
               error: { code: err.code, message: err.message },
             });
           } else {
-            // Enhanced error reporting for non-RPC errors
             console.error('Request failed:', err);
             reject(new Error(
                 err instanceof Error

@@ -104,7 +104,6 @@ export default function RPCDocumentation() {
     fetchJsonData(targetVersion, true);
   }, []);
 
-  // Scroll to hash with MutationObserver (replaces hardcoded setTimeout)
   useEffect(() => {
     if (!spec) return;
     
