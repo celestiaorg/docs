@@ -144,23 +144,20 @@ async function pMap(items, fn, concurrency) {
 // ---------------------------------------------------------------------------
 
 /**
- * Extract community endpoints from a Mocha-style bullet-list MDX file.
+ * Extract community endpoints from a Mocha network MDX file.
  *
  * Looks for sections like:
  *   ## Community RPC endpoints
  *   ## Community API endpoints
  *   ## Community gRPC endpoints
- * and lines matching:  - `<endpoint>`
- *
- * Also covers:
- *   ### Community Data availability (DA) RPC endpoints ...
- *   ### Community Data availability (DA) gRPC endpoints ...
+ * and backtick endpoints in bullet items (`- \`<endpoint>\``) or table cells.
  */
 function extractMochaBulletEndpoints(content) {
   const endpoints = [];
   const lines = content.split("\n");
   let inCommunitySection = false;
   let endpointKind = "rpc";
+  let tableHeaderParsed = false;
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
@@ -168,26 +165,58 @@ function extractMochaBulletEndpoints(content) {
     if (/^#{2,3}\s+Community\b/i.test(line)) {
       inCommunitySection = true;
       endpointKind = inferEndpointKind(line, endpointKind);
+      tableHeaderParsed = false;
       continue;
     }
     // A new heading of equal or higher level ends the section
     if (inCommunitySection && /^#{1,3}\s+/.test(line) && !/^#{2,3}\s+Community\b/i.test(line)) {
       inCommunitySection = false;
+      tableHeaderParsed = false;
       continue;
     }
     if (!inCommunitySection) continue;
 
     // Match bullet list endpoints:  - `endpoint` or - `endpoint`
-    const m = line.match(/^-\s+`([^`]+)`/);
-    if (!m) continue;
-    const raw = m[1];
-    if (hasTemplateVar(raw) || isOfficialEndpoint(raw)) continue;
-    endpoints.push({
-      raw,
-      lineIndex: i,
-      line,
-      endpointKind: inferEndpointKind(raw, endpointKind),
-    });
+    const bullet = line.match(/^-\s+`([^`]+)`/);
+    if (bullet) {
+      const raw = bullet[1];
+      if (hasTemplateVar(raw) || isOfficialEndpoint(raw)) continue;
+      endpoints.push({
+        raw,
+        lineIndex: i,
+        line,
+        endpointKind: inferEndpointKind(raw, endpointKind),
+      });
+      continue;
+    }
+
+    // Markdown table rows under the same community headings.
+    if (!line.startsWith("|")) {
+      tableHeaderParsed = false;
+      continue;
+    }
+    if (!tableHeaderParsed) {
+      if (/Provider/i.test(line)) tableHeaderParsed = true;
+      continue;
+    }
+    if (/^\|\s*[-:]+/.test(line)) continue;
+
+    const cells = line
+      .split("|")
+      .slice(1, -1)
+      .map((c) => c.trim());
+    for (const cell of cells) {
+      const m = cell.match(/`([^`]+)`/);
+      if (!m) continue;
+      const raw = m[1];
+      if (hasTemplateVar(raw) || isOfficialEndpoint(raw) || raw === "-") continue;
+      endpoints.push({
+        raw,
+        lineIndex: i,
+        line,
+        endpointKind: inferEndpointKind(raw, endpointKind),
+      });
+    }
   }
   return endpoints;
 }
