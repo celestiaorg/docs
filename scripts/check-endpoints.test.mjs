@@ -116,6 +116,9 @@ test("Mocha tables probe advertised ports and retain a provider's reachable serv
   ]);
   assert.equal(await readFile(file, "utf8"), rows.slice(0, -1).join("\n")
     .replace("| 443 |", "| -   |"));
-  assert.match(await readFile(path.join(root, "endpoint-check-summary.txt"), "utf8"),
-    /rpc\.example\.com:443/);
+  const summary = await readFile(path.join(root, "endpoint-check-summary.txt"), "utf8");
+  assert.deepEqual(summary.split("\n"), [
+    "- [mocha-testnet] rpc.example.com:443",
+    "- [mocha-testnet] down.example.com:26658",
+  ]);
 });
