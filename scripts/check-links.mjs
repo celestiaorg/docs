@@ -504,10 +504,22 @@ export async function checkExternalLink(url, skipPatterns = [], onlyFailOn404Pat
     }
   }
 
-  // This dashboard serves a Vercel challenge to automated requests. Keep the
-  // exception URL- and status-specific, and only apply it after normal retries.
-  if (url === 'https://app.blockworks.com/analytics/celestia' && lastResult?.status === 429) {
-    const reason = `HTTP 429 after ${retries} attempts; known Blockworks rate limit, link not verified`;
+  // Blockworks serves a Vercel challenge to automated requests, and
+  // celestia.deportal.io answers this checker with HTTP 429. Keep each
+  // exception specific, and only apply it after normal retries.
+  let rateLimitHost = '';
+  try {
+    rateLimitHost = new URL(url).hostname;
+  } catch {
+    // Unparseable URLs are not a known rate-limit host.
+  }
+  const deportalRateLimit = rateLimitHost === 'celestia.deportal.io';
+  if (
+    lastResult?.status === 429 &&
+    (url === 'https://app.blockworks.com/analytics/celestia' || deportalRateLimit)
+  ) {
+    const label = deportalRateLimit ? 'Deportal' : 'Blockworks';
+    const reason = `HTTP 429 after ${retries} attempts; known ${label} rate limit, link not verified`;
     console.warn(`${process.env.GITHUB_ACTIONS === 'true' ? '::warning::' : 'Warning: '}${url}: ${reason}`);
     return { ...lastResult, valid: true, skipped: true, reason };
   }
@@ -836,6 +848,9 @@ async function main() {
   if (totalBroken > 0) {
     console.error(`\n❌ Found ${totalBroken} broken links`);
     process.exit(1);
+  } else if (!checkExternal) {
+    console.log('\n✅ All checked links are valid. External links were skipped.');
+    process.exit(0);
   } else {
     console.log('\n✅ All links are valid!');
     process.exit(0);
