@@ -86,7 +86,10 @@ The [CoinStats API](https://coinstats.app/api?utm_source=celestia&utm_medium=eco
 returns Celestia Mainnet Beta wallet balances over REST, including staked TIA
 and pending staking rewards, alongside crypto prices and market data from 200+
 exchanges. Requests need an API key in the `X-API-KEY` header. The free plan
-includes 20,000 credits per month.
+includes 20,000 credits per month for non-commercial use, and apps on it must
+show a "Powered by CoinStats" attribution wherever they display the data;
+commercial use needs a paid plan. See the
+[API terms](https://openapi.coinstats.app/terms).
 
 Query a Mainnet Beta wallet with the `celestia-wallet` connection ID:
 
@@ -95,7 +98,9 @@ curl -s -H "X-API-KEY: <api_key>" \
   "https://api.coinstats.app/v1/wallet/balance?address=<wallet_address>&connectionId=celestia-wallet"
 ```
 
-Each token in the response includes its name, symbol, amount, and price. The
+The TIA `amount` is the bank balance plus delegated TIA plus unclaimed staking
+rewards, so don't add rewards on top of it. Each token in the response includes
+its name, symbol, amount, and price. The
 [wallet API reference](https://coinstats.app/api-docs/wallet/other-chains)
 covers supported networks, connection IDs, and credit costs. Mocha is not
 supported.
