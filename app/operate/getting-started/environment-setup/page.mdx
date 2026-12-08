@@ -27,7 +27,7 @@ Only these four architectures are officially tested and supported.
 
 Select your platform to update the OS and install required packages:
 
-<Tabs items={['Ubuntu (APT)', 'RHEL/CentOS (YUM)', 'macOS']}>
+<Tabs items={['Ubuntu (APT)', 'RHEL / CentOS Stream (DNF)', 'macOS']}>
   <Tabs.Tab>
     ```bash
     sudo apt update && sudo apt upgrade -y
@@ -36,11 +36,13 @@ Select your platform to update the OS and install required packages:
     ```
   </Tabs.Tab>
   <Tabs.Tab>
+    Follow the [EPEL setup instructions](https://docs.fedoraproject.org/en-US/epel/getting-started/)
+    for your distribution and major version. The `aria2` and `ncdu` packages come from EPEL.
+
     ```bash
-    sudo yum update
-    sudo yum install -y epel-release
-    sudo yum install curl tar wget aria2 clang pkg-config openssl-devel jq gcc gcc-c++ \
-    git make ncdu -y
+    sudo dnf upgrade
+    sudo dnf install -y curl tar wget aria2 clang pkg-config openssl-devel jq gcc gcc-c++ \
+      git make ncdu
     ```
   </Tabs.Tab>
   <Tabs.Tab>
