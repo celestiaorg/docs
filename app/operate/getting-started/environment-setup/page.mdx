@@ -38,7 +38,8 @@ Select your platform to update the OS and install required packages:
   <Tabs.Tab>
     ```bash
     sudo yum update
-    sudo yum install curl tar wget aria2 clang pkg-config libssl-dev jq build-essential \
+    sudo yum install -y epel-release
+    sudo yum install curl tar wget aria2 clang pkg-config openssl-devel jq gcc gcc-c++ \
     git make ncdu -y
     ```
   </Tabs.Tab>

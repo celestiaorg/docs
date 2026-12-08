@@ -175,7 +175,7 @@ An example init command will look similar to below:
     docker run -e NODE_TYPE=$NODE_TYPE -e P2P_NETWORK=$NETWORK \
         -v $HOME/my-node-store:/home/celestia \
         ghcr.io/celestiaorg/celestia-node:{{mainnetVersions['node-latest-tag']}} \
-        celestia light init --p2p.network $NETWORK
+        celestia $NODE_TYPE init --p2p.network $NETWORK
     ```
   </Tabs.Tab>
   <Tabs.Tab>
@@ -183,7 +183,7 @@ An example init command will look similar to below:
     docker run -e NODE_TYPE=$NODE_TYPE -e P2P_NETWORK=$NETWORK \
         -v $HOME/my-node-store:/home/celestia \
         ghcr.io/celestiaorg/celestia-node:{{mochaVersions['node-latest-tag']}} \
-        celestia light init --p2p.network $NETWORK
+        celestia $NODE_TYPE init --p2p.network $NETWORK
     ```
   </Tabs.Tab>
 </NetworkTabs>
@@ -206,7 +206,7 @@ A full start command will look similar to below.
     docker run -e NODE_TYPE=$NODE_TYPE -e P2P_NETWORK=$NETWORK \
         -v $HOME/my-node-store:/home/celestia \
         ghcr.io/celestiaorg/celestia-node:{{mainnetVersions['node-latest-tag']}} \
-        celestia light start --core.ip $CORE_IP --core.port $CORE_PORT --p2p.network $NETWORK
+        celestia $NODE_TYPE start --core.ip $CORE_IP --core.port $CORE_PORT --p2p.network $NETWORK
     ```
   </Tabs.Tab>
   <Tabs.Tab>
@@ -214,7 +214,7 @@ A full start command will look similar to below.
     docker run -e NODE_TYPE=$NODE_TYPE -e P2P_NETWORK=$NETWORK \
         -v $HOME/my-node-store:/home/celestia \
         ghcr.io/celestiaorg/celestia-node:{{mochaVersions['node-latest-tag']}} \
-        celestia light start --core.ip $CORE_IP --core.port $CORE_PORT --p2p.network $NETWORK
+        celestia $NODE_TYPE start --core.ip $CORE_IP --core.port $CORE_PORT --p2p.network $NETWORK
     ```
   </Tabs.Tab>
 </NetworkTabs>
