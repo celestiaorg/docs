@@ -31,6 +31,13 @@ See [the cutover runbook](../CLOUDFLARE-CUTOVER.md) for migration history and pr
 - **Scope:** startup and connectivity only; does not complete chain sync or connect a light node. Uses disposable node homes and removes its containers and network.
 - **Local testing:** `python3 scripts/test-consensus-docker.py mainnet --desktop` tests the guide's Docker Desktop bypass. Omit `--desktop` on a Linux Docker host with sudo and BBR support. The test requires the names `celestia-app` and `celestia-network` to be unused.
 
+## `check-endpoints.yml` — Check community endpoints
+
+Runs every Monday at 09:00 UTC and supports manual `workflow_dispatch`.
+It checks community endpoints across all networks and opens a PR if it removes unreachable endpoints from the docs.
+
+**Required secret** `PAT_CREATE_PR` lets `peter-evans/create-pull-request` push the branch and open or update the PR.
+
 ## `latest-tags.yaml` — Latest Tags
 
 - **Triggers:** every 6 hours, manual `workflow_dispatch` with `network`, or a `push` to `main` that changes `constants/*_versions.json`. After one network PR merges, the push run regenerates the other network's PR from current `main` to repair conflicts in the shared API manifest and skill links.
