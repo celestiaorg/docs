@@ -185,11 +185,11 @@ them; a pruned consensus endpoint alone does not guarantee sync from genesis.
 
 ### Community consensus endpoints
 
-Use these hosts for `--core.ip`. celestia-node connects over gRPC with
-`--core.port` (default `9090`). RPC ports are listed for operators who also
-need Tendermint RPC from the same provider.
+For celestia-node, choose a row with a listed gRPC port. Pass its host to
+`--core.ip` and its gRPC port to `--core.port`. Use the RPC port for
+Tendermint RPC.
 
-| Provider      | Endpoint for `--core.ip`                                          | RPC port | gRPC port |
+| Provider      | Endpoint host                                                     | RPC port | gRPC port |
 | ------------- | ----------------------------------------------------------------- | -------- | --------- |
 | P-OPS         | `rpc-mocha.pops.one`                                              | 443      | 9090      |
 | ITRocket      | `celestia-testnet-consensus.itrocket.net`                         | -        | 9090      |
@@ -198,12 +198,11 @@ You can also find the list of official Celestia bootstrappers in the [celestia-n
 
 ### Connecting DA nodes to consensus nodes
 
-Data availability (DA) nodes need a consensus node endpoint to sync blocks and
-access state. Pass it with `--core.ip` and `--core.port`. You can use the
-[public endpoint](#public-rpc-endpoint) or any endpoint from the
-[community consensus endpoints](#community-consensus-endpoints) table above.
-The default port is 9090, where gRPC is used for both block sync and state
-access.
+Data availability (DA) nodes use gRPC to sync blocks and access state. Use the
+gRPC address in the [public endpoint](#public-rpc-endpoint) table with
+`--core.tls`, or choose a row with a listed gRPC port in the
+[community consensus endpoints](#community-consensus-endpoints) table.
+Pass the host to `--core.ip` and the listed gRPC port to `--core.port`.
 
 > **Tip for bridge nodes:** Community endpoints do not guarantee blocks inside the bridge storage window (`{{constants['bridgeStorageWindowHours']}}h`). Run a local [consensus node](/operate/consensus-validators/consensus-node) that retains that window. It does not need to store the full chain.
 
@@ -268,8 +267,9 @@ broadcast transactions.
 
 ## Community bridge node endpoints
 
-The `mocha-5` DA network is live. The following community bridge node
-endpoints are available:
+Community bridge node endpoints are listed when available. For development
+and testing, you can also use the
+[public DA JSON-RPC endpoint](/operate/networks/mocha-testnet#public-rpc-endpoint).
 
 | Provider | Endpoint                                        | RPC Port | Gateway Port |
 | -------- | ----------------------------------------------- | -------- | ------------ |

@@ -74,21 +74,19 @@ Choose [the network](/operate/networks/overview) you would like to run your node
 
 ### Configure the consensus endpoint
 
-celestia-node connects to consensus over gRPC via `--core.ip` and `--core.port`
-(default `9090`). Pick a consensus host from
-   [Mainnet Beta](/operate/networks/mainnet-beta#community-consensus-endpoints)
-   or [Mocha](/operate/networks/mocha-testnet#community-consensus-endpoints)
-   using the bare host (without `http://` or `https://`):
+Pick a gRPC endpoint from the
+[Mainnet Beta gRPC Endpoint column](/operate/networks/mainnet-beta#community-consensus-endpoints)
+or a row with a listed gRPC port in the
+[Mocha consensus table](/operate/networks/mocha-testnet#community-consensus-endpoints).
+Set `CORE_IP` to the bare gRPC host and `CORE_PORT` to its listed gRPC port.
+For a Mainnet Beta gRPC endpoint with no explicit port, use `9090`.
 
-   ```bash
-   export CORE_IP=consensus.example.com
-   ```
+```bash
+export CORE_IP="<grpc_host>"
+export CORE_PORT="<grpc_port>"
+```
 
-Then set the gRPC port for that host (usually `9090`):
-
-   ```bash
-   export CORE_PORT=9090
-   ```
+If the provider requires TLS, add `--core.tls` to the celestia-node start command.
 
 ### Run the container
 
