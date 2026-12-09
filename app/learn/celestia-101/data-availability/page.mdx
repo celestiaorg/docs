@@ -2,8 +2,6 @@
 description: Celestia's Data Availability layer and its key features.
 ---
 
-import { Callout } from 'nextra/components'
-
 # Celestia's data availability layer
 
 Data availability (DA) answers a simple question: **has this block's data been published and can it be downloaded? In other words, is the data available?** When a node receives a new block, it must be able to retrieve the associated transaction data; otherwise, the chain can stall or be exploited. Celestia provides a modular DA layer so light nodes can verify availability efficiently without downloading whole blocks.
