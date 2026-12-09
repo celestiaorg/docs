@@ -17,7 +17,8 @@ on:
     - cron: '*/30 * * * *'
   workflow_dispatch:
 
-permissions: {}
+permissions:
+  checks: read
 
 concurrency:
   group: auto-approve-${{ github.event.pull_request.number || 'sweep' }}
@@ -35,7 +36,6 @@ jobs:
         with:
           client-id: ${{ vars.AUTO_APPROVE_CLIENT_ID }}
           private-key: ${{ secrets.AUTO_APPROVE_PRIVATE_KEY }}
-          permission-checks: read
           permission-pull-requests: write
       - name: Approve or dismiss
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
@@ -71,8 +71,10 @@ jobs:
             // GraphQL author.login drops the [bot] suffix REST review comments include.
             const devin = (login) => login === 'devin-ai-integration' || login === 'devin-ai-integration[bot]';
             const passed = new Set(['success', 'skipped', 'neutral']);
+            // This installation has no Checks permission, so the app token cannot list them.
+            const checks = getOctokit(process.env.GITHUB_TOKEN);
             async function headGreen(sha) {
-              const runs = await github.paginate(github.rest.checks.listForRef, {
+              const runs = await checks.paginate(checks.rest.checks.listForRef, {
                 owner, repo, ref: sha, per_page: 100, filter: 'latest',
               }, (response) => response.data.check_runs);
               // This job's own check is still running while it decides.
