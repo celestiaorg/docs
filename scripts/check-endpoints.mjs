@@ -150,7 +150,7 @@ async function pMap(items, fn, concurrency) {
  *   ## Community RPC endpoints
  *   ## Community API endpoints
  *   ## Community gRPC endpoints
- * and backtick endpoints in bullet items (`- \`<endpoint>\``) or table cells.
+ * and backtick endpoints in bullet items (`- \`<endpoint>\``) or host-and-port tables.
  */
 function extractMochaEndpoints(content) {
   const endpoints = [];
@@ -207,43 +207,29 @@ function extractMochaEndpoints(content) {
     const portColumns = tableHeaders.flatMap((header, column) =>
       /^(?:rpc|grpc|gateway) port$/i.test(header) ? [column] : [],
     );
-    if (hostColumn >= 0 && portColumns.length > 0) {
-      const host = cells[hostColumn]?.match(/^`([^`]+)`$/)?.[1];
-      if (!host || hasTemplateVar(host) || isOfficialEndpoint(host)) continue;
-      // Leave unfamiliar port formats untouched: the row might still advertise a service.
-      const unrecognisedPort = portColumns.some((column) => {
-        const value = cells[column];
-        return value !== "-" && (!/^\d+$/.test(value) || Number(value) < 1 || Number(value) > 65535);
-      });
-      if (unrecognisedPort) continue;
+    if (hostColumn < 0 || portColumns.length === 0) continue;
 
-      const hostname = getEndpointHost(host);
-      if (!hostname) continue;
-      for (const column of portColumns) {
-        if (cells[column] === "-") continue;
-        const port = Number(cells[column]);
-        const raw = `${hostname}:${port}`;
-        endpoints.push({
-          raw,
-          lineIndex: i,
-          line,
-          portColumn: column,
-          check: { type: "tcp", host: hostname, port, label: raw },
-        });
-      }
-      continue;
-    }
+    const host = cells[hostColumn]?.match(/^`([^`]+)`$/)?.[1];
+    if (!host || hasTemplateVar(host) || isOfficialEndpoint(host)) continue;
+    // Leave unfamiliar port formats untouched: the row might still advertise a service.
+    const unrecognisedPort = portColumns.some((column) => {
+      const value = cells[column];
+      return value !== "-" && (!/^\d+$/.test(value) || Number(value) < 1 || Number(value) > 65535);
+    });
+    if (unrecognisedPort) continue;
 
-    for (const cell of cells) {
-      const m = cell.match(/`([^`]+)`/);
-      if (!m) continue;
-      const raw = m[1];
-      if (hasTemplateVar(raw) || isOfficialEndpoint(raw) || raw === "-") continue;
+    const hostname = getEndpointHost(host);
+    if (!hostname) continue;
+    for (const column of portColumns) {
+      if (cells[column] === "-") continue;
+      const port = Number(cells[column]);
+      const raw = `${hostname}:${port}`;
       endpoints.push({
         raw,
         lineIndex: i,
         line,
-        endpointKind: inferEndpointKind(raw, endpointKind),
+        portColumn: column,
+        check: { type: "tcp", host: hostname, port, label: raw },
       });
     }
   }
