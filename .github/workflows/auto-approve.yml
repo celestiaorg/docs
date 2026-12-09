@@ -41,6 +41,7 @@ jobs:
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           APP_LOGIN: ${{ steps.app-token.outputs.app-slug }}[bot]
+          CHECKS_TOKEN: ${{ github.token }}
         with:
           github-token: ${{ steps.app-token.outputs.token }}
           script: |
@@ -71,8 +72,8 @@ jobs:
             // GraphQL author.login drops the [bot] suffix REST review comments include.
             const devin = (login) => login === 'devin-ai-integration' || login === 'devin-ai-integration[bot]';
             const passed = new Set(['success', 'skipped', 'neutral']);
-            // This installation has no Checks permission, so the app token cannot list them.
-            const checks = getOctokit(process.env.GITHUB_TOKEN);
+            // This installation has no Checks permission. checks: read is on the workflow token.
+            const checks = getOctokit(process.env.CHECKS_TOKEN);
             async function headGreen(sha) {
               const runs = await checks.paginate(checks.rest.checks.listForRef, {
                 owner, repo, ref: sha, per_page: 100, filter: 'latest',
