@@ -11,7 +11,7 @@ name: auto-approve
 # covered and the auto-approve environment (deployment branch: main only)
 # holds the App credentials.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, reopened, synchronize, edited, ready_for_review, converted_to_draft]
   schedule:
     - cron: '*/30 * * * *'
