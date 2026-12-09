@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { checkExternalLink, checkInternalLink } from './check-links.mjs';
 
 test('internal discovery links resolve public files before stripping Markdown extensions', () => {
@@ -24,6 +26,24 @@ test('a GitHub 5xx that survives retries is skipped, other hosts still fail', as
 });
 
 const blockworksUrl = 'https://app.blockworks.com/analytics/celestia';
+
+test('the all-links summary reports skipped external links', () => {
+  const script = fileURLToPath(new URL('./check-links.mjs', import.meta.url));
+  const output = execFileSync(process.execPath, [script, '--all', '--skip=http://,https://'], { encoding: 'utf8' });
+  const skipped = output.match(/^Skipped ([1-9]\d*) links$/m);
+  assert.ok(skipped);
+  assert.ok(output.trimEnd().endsWith(`No broken links found. External links skipped: ${skipped[1]}.`));
+});
+
+test('Deportal rate limits are skipped but missing pages still fail', async (t) => {
+  let status = 429;
+  t.mock.method(globalThis, 'fetch', async () => new Response(null, { status }));
+  t.mock.method(console, 'warn', () => {});
+  const url = 'https://celestia.deportal.io/snapshots';
+  assert.equal((await checkExternalLink(url, [], [], 1000, 1)).skipped, true);
+  status = 404;
+  assert.equal((await checkExternalLink(url, [], [], 1000, 1)).valid, false);
+});
 
 test('the Blockworks 429 exception waits for all retries and emits an explicit warning', async (t) => {
   const fetch = t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 429 }));
