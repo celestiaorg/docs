@@ -180,6 +180,7 @@ We love contributions from the community! Whether you're fixing typos, improving
 - Branch: create a new branch for your changes
 - Commit: use clear, concise commit messages
 - PR: push to your fork and open a pull request
+- Title: use one review tag in the subject, `[low]`, `[medium]`, or `[high]`, for example `docs: [low] fix a typo` ([review policy](.github/review-policy.md))
 
 Please review the full contribution guidelines before opening a PR:
 https://github.com/celestiaorg/.github/blob/main/CONTRIBUTING.md#external-contributions
