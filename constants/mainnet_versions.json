@@ -1,6 +1,6 @@
 {
   "app-latest-tag": "v11.0.0",
   "app-latest-sha": "58be8ae90d00518800df5506b3a1e988f009c1c6",
-  "node-latest-tag": "v0.36.0",
-  "node-latest-sha": "d5dfb21a0885622828e30e8e2daf50e5d1bb72b2"
+  "node-latest-tag": "v0.36.2",
+  "node-latest-sha": "e00f60a01001ff8b61140117d0701cc31ebd6ea1"
 }
