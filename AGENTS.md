@@ -85,3 +85,17 @@ sources before changing documentation.
 - Include proof of functionality for new software documentation.
 - Include setup, troubleshooting, and version compatibility where applicable.
 - Use `main` as the pull request base branch.
+
+## Pull request titles
+
+- Put a risk tag in every pull request title, right after the
+  conventional-commit type: `fix: [low] correct a broken link`,
+  `docs: [medium] update the Mocha faucet steps`,
+  `feat: [high] add a new guide`.
+- Use `[low]` for typo, link, and wording fixes; `[medium]` for content or
+  command changes; `[high]` for anything risky, large, or behavior-changing
+  in CI or config.
+- The auto-approve workflow only approves ready `[low]` and `[medium]` PRs.
+  `[high]` PRs and titles without a tag wait for a human approval. See
+  `.github/review-policy.md`.
+- When unsure, use `[high]`.
