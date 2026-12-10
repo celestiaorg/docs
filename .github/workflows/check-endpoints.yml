@@ -7,8 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
   check-endpoints:
@@ -76,7 +75,7 @@ jobs:
         if: steps.diff.outputs.has_changes == 'true'
         uses: peter-evans/create-pull-request@22a9089034f40e5a961c8808d113e2c98fb63676 # v7
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.PAT_CREATE_PR }}
           branch: automated/remove-broken-endpoints
           delete-branch: true
           title: "fix: remove unreachable community endpoints"
