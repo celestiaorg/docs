@@ -144,50 +144,94 @@ async function pMap(items, fn, concurrency) {
 // ---------------------------------------------------------------------------
 
 /**
- * Extract community endpoints from a Mocha-style bullet-list MDX file.
+ * Extract community endpoints from a Mocha network MDX file.
  *
  * Looks for sections like:
  *   ## Community RPC endpoints
  *   ## Community API endpoints
  *   ## Community gRPC endpoints
- * and lines matching:  - `<endpoint>`
- *
- * Also covers:
- *   ### Community Data availability (DA) RPC endpoints ...
- *   ### Community Data availability (DA) gRPC endpoints ...
+ * and backtick endpoints in bullet items (`- \`<endpoint>\``) or host-and-port tables.
  */
-function extractMochaBulletEndpoints(content) {
+function extractMochaEndpoints(content) {
   const endpoints = [];
   const lines = content.split("\n");
   let inCommunitySection = false;
   let endpointKind = "rpc";
+  let tableHeaders = [];
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     // Detect community section headers
     if (/^#{2,3}\s+Community\b/i.test(line)) {
       inCommunitySection = true;
-      endpointKind = inferEndpointKind(line, endpointKind);
+      endpointKind = inferEndpointKind(line);
+      tableHeaders = [];
       continue;
     }
     // A new heading of equal or higher level ends the section
     if (inCommunitySection && /^#{1,3}\s+/.test(line) && !/^#{2,3}\s+Community\b/i.test(line)) {
       inCommunitySection = false;
+      tableHeaders = [];
       continue;
     }
     if (!inCommunitySection) continue;
 
     // Match bullet list endpoints:  - `endpoint` or - `endpoint`
-    const m = line.match(/^-\s+`([^`]+)`/);
-    if (!m) continue;
-    const raw = m[1];
-    if (hasTemplateVar(raw) || isOfficialEndpoint(raw)) continue;
-    endpoints.push({
-      raw,
-      lineIndex: i,
-      line,
-      endpointKind: inferEndpointKind(raw, endpointKind),
+    const bullet = line.match(/^-\s+`([^`]+)`/);
+    if (bullet) {
+      const raw = bullet[1];
+      if (hasTemplateVar(raw) || isOfficialEndpoint(raw)) continue;
+      endpoints.push({
+        raw,
+        lineIndex: i,
+        line,
+        endpointKind: inferEndpointKind(raw, endpointKind),
+      });
+      continue;
+    }
+
+    // Markdown table rows under the same community headings.
+    if (!line.startsWith("|")) {
+      tableHeaders = [];
+      continue;
+    }
+    const cells = line.split("|").slice(1, -1).map((cell) => cell.trim());
+    if (tableHeaders.length === 0) {
+      if (/^provider$/i.test(cells[0])) tableHeaders = cells;
+      continue;
+    }
+    if (/^\|\s*[-:]+/.test(line)) continue;
+
+    // The consensus and bridge tables share one host across separate port columns.
+    const hostColumn = tableHeaders.findIndex((header) => /^endpoint\b/i.test(header));
+    const portColumns = tableHeaders.flatMap((header, column) =>
+      /^(?:rpc|grpc|gateway) port$/i.test(header) ? [column] : [],
+    );
+    if (hostColumn < 0 || portColumns.length === 0) continue;
+
+    const host = cells[hostColumn]?.match(/^`([^`]+)`$/)?.[1];
+    if (!host || hasTemplateVar(host) || isOfficialEndpoint(host)) continue;
+    // Leave unfamiliar port formats untouched: the row might still advertise a service.
+    const unrecognisedPort = portColumns.some((column) => {
+      const value = cells[column];
+      return value !== "-" && (!/^\d+$/.test(value) || Number(value) < 1 || Number(value) > 65535);
     });
+    if (unrecognisedPort) continue;
+
+    const hostname = getEndpointHost(host);
+    if (!hostname) continue;
+    for (const column of portColumns) {
+      if (cells[column] === "-") continue;
+      const port = Number(cells[column]);
+      const raw = `${hostname}:${port}`;
+      endpoints.push({
+        raw,
+        lineIndex: i,
+        line,
+        portColumn: column,
+        check: { type: "tcp", host: hostname, port, label: raw },
+      });
+    }
   }
   return endpoints;
 }
@@ -351,11 +395,11 @@ export function replaceEndpointWithPlaceholder(line, raw) {
 // Main
 // ---------------------------------------------------------------------------
 
-async function main() {
+export async function checkNetworkFiles(root = ROOT, probes) {
   const removals = []; // { network, endpoint, file }
 
   for (const relPath of NETWORK_FILES) {
-    const absPath = path.join(ROOT, relPath);
+    const absPath = path.join(root, relPath);
     let fileHandle;
     try {
       fileHandle = await fs.promises.open(absPath, "r+");
@@ -379,10 +423,10 @@ async function main() {
       let checkItems; // { raw, lineIndex, line, check }[]
 
       if (networkName === "mocha-testnet") {
-        const eps = extractMochaBulletEndpoints(content);
+        const eps = extractMochaEndpoints(content);
         checkItems = eps.map((ep) => ({
           ...ep,
-          check: resolveCheck(ep.raw, ep.endpointKind),
+          check: ep.check ?? resolveCheck(ep.raw, ep.endpointKind),
           rowEndpoints: [ep.raw],
         }));
       } else if (networkName === "mainnet-beta") {
@@ -415,7 +459,7 @@ async function main() {
         checkItems,
         async (item) => {
           const { check } = item;
-          const ok = await checkEndpoint(check);
+          const ok = await checkEndpoint(check, probes);
           const status = ok ? "OK" : "FAILED";
           console.log(`  ${status}: ${check.label}`);
           return { ...item, ok };
@@ -455,7 +499,7 @@ async function main() {
         if (allFailed) {
           // Every endpoint in this line/row is down — remove the whole line
           linesToRemove.add(lineIndex);
-          if (networkName === "mocha-testnet") {
+          if (networkName === "mocha-testnet" && lines[lineIndex].startsWith("-")) {
             let next = lineIndex + 1;
             while (next < lines.length && /^\s+-/.test(lines[next])) {
               linesToRemove.add(next);
@@ -467,7 +511,14 @@ async function main() {
           // Partial failure in a table row — replace broken cells with `-`
           let edited = lines[lineIndex];
           for (const r of lineFailures) {
-            edited = replaceEndpointWithPlaceholder(edited, r.raw);
+            if (r.portColumn === undefined) {
+              edited = replaceEndpointWithPlaceholder(edited, r.raw);
+            } else {
+              const cells = edited.split("|");
+              const index = r.portColumn + 1; // First cell follows the opening pipe.
+              cells[index] = cells[index].replace(/\d+/, (port) => "-".padEnd(port.length));
+              edited = cells.join("|");
+            }
           }
           lines[lineIndex] = edited;
           editedRows++;
@@ -498,13 +549,13 @@ async function main() {
     console.log(summary);
 
     // Write summary to a file for the workflow to read
-    const summaryPath = path.join(ROOT, "endpoint-check-summary.txt");
+    const summaryPath = path.join(root, "endpoint-check-summary.txt");
     fs.writeFileSync(summaryPath, summary);
   }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === SCRIPT_PATH) {
-  main().catch((err) => {
+  checkNetworkFiles().catch((err) => {
     console.error(err);
     process.exit(1);
   });
