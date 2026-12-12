@@ -19,11 +19,19 @@ test('sweep reconciles App reviews against repository, checks and Devin threads'
     head: { sha: 'head', repo: { id: 1 } }, base: { repo: { id: 1 } },
     user: { type: 'User', login: 'maintainer' },
   }
+  const oldFailure = { id: 1, name: 'lint', app: { id: 1 }, status: 'completed', conclusion: 'failure' }
+  const retry = { ...oldFailure, id: 2, conclusion: 'success' }
+  const running = { ...retry, status: 'in_progress', conclusion: null }
   for (const [headRepo, conclusions, openThread, approved, expected] of [
     [1, ['success', 'neutral', 'skipped'], false, false, ['approve']],
     [1, ['success'], false, true, []],
     [1, ['success', 'failure'], false, true, ['dismiss']],
     [1, [], false, false, []],
+    [1, [], false, true, []],
+    [1, [running], false, true, []],
+    [1, [running], true, true, ['dismiss']],
+    [1, [retry, oldFailure], false, false, ['approve']],
+    [1, [retry, { ...oldFailure, app: { id: 2 } }], false, true, ['dismiss']],
     [1, ['success'], true, true, ['dismiss']],
     [2, ['success'], false, false, []],
     [2, ['success'], false, true, ['dismiss']],
@@ -48,7 +56,9 @@ test('sweep reconciles App reviews against repository, checks and Devin threads'
     }
     const checks = {
       rest: { checks: { listForRef() {} } },
-      paginate: () => conclusions.map(conclusion => ({ status: 'completed', conclusion })),
+      paginate: () => conclusions.map((run, id) => typeof run === 'string'
+        ? { id, name: String(id), app: { id: 1 }, status: 'completed', conclusion: run }
+        : run),
     }
     await runInNewContext(`(async () => { ${job.steps.at(-1).with.script} })()`, {
       github, getOctokit: () => checks, process: { env: { APP_LOGIN: app } },

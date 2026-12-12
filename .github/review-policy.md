@@ -35,8 +35,9 @@ approve their own PR, drafts cannot merge, a change request from a reviewer
 with write access blocks the merge, and approvals survive pushes because stale
 approvals are not dismissed.
 
-Every 30 minutes, or on manual dispatch from `main`, the App evaluates open
-PRs against these requirements:
+The App requests a sweep every 30 minutes. GitHub can delay scheduled runs
+by hours. To request a sweep directly, run
+`gh workflow run auto-approve.yml --ref main`. Each sweep evaluates open PRs:
 
 - The PR is ready for review, comes from a branch in this repository, has a
   trusted author and carries a `[low]` or `[medium]` title tag.
@@ -45,8 +46,9 @@ PRs against these requirements:
 - Every review thread opened by Devin is resolved.
 
 The sweep grants a missing App approval when all requirements pass and dismisses
-existing App approvals when any requirement fails. Changes take effect at the
-next sweep. Fork PRs require a human review. The workflow reads the GitHub API
+existing App approvals when a requirement fails. Missing or unfinished checks
+defer the decision while the other requirements hold. GitHub enforces required
+checks and conversation resolution between sweeps. Fork PRs require a human review. The workflow reads the GitHub API
 and runs from `main` without checking out PR code.
 
 `CODEOWNERS` assigns `@jcstein` to this policy, `auto-approve.yml`,
@@ -75,7 +77,8 @@ PRs.
 3. Confirm on a test PR that the App's approval counts toward the required
    approval, and that retitling to `[high]` dismisses it.
 4. On `main`, require 1 approving review, code-owner review, and conversation
-   resolution, using branch protection or a ruleset. Leave "Dismiss stale pull
+   resolution. Require the GitHub Actions checks `eslint`, `link-check` and
+   `deploy`. Leave "Dismiss stale pull
    request approvals when new commits are pushed" and "Require approval of the
    most recent reviewable push" disabled.
 5. Keep "Allow GitHub Actions to create and approve pull requests" disabled.

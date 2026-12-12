@@ -33,6 +33,9 @@ jobs:
       - name: Check types
         run: bun run typecheck
 
+      - name: Test auto-approval decisions
+        run: node --test scripts/auto-approve.test.mjs
+
       - name: Test release selection
         run: bun run test:releases
 

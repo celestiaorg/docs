@@ -41,7 +41,6 @@ jobs:
             const human = (u) => u.type === 'User' && !u.login.endsWith('[bot]');
             const dependabot = (u) => u.type === 'Bot' && u.login === 'dependabot[bot]';
 
-            // Read current state from the API; event payloads can be stale.
             const get = async (n) => (await github.rest.pulls.get({ owner, repo, pull_number: n })).data;
             const tierOK = (pr) => !pr.draft && ['low', 'medium'].includes(titleTag.exec(pr.title)?.[2]);
             async function trusted(login) {
@@ -68,7 +67,15 @@ jobs:
               const runs = await checks.paginate(checks.rest.checks.listForRef, {
                 owner, repo, ref: sha, per_page: 100, filter: 'latest',
               });
-              return runs.length > 0 && runs.every((c) => c.status === 'completed' && passed.has(c.conclusion));
+              const latest = new Map();
+              for (const run of runs) {
+                const key = `${run.app.id}:${run.name}`;
+                if (!latest.has(key) || run.id > latest.get(key).id) latest.set(key, run);
+              }
+              const current = [...latest.values()];
+              if (current.some((c) => c.status === 'completed' && !passed.has(c.conclusion))) return false;
+              if (!current.length || current.some((c) => c.status !== 'completed')) return null;
+              return true;
             }
             async function devinOpen(number) {
               let cursor = null;
@@ -94,13 +101,14 @@ jobs:
 
             // Check each PR on its own so one failed API call does not skip the rest.
             const failed = [];
-            for (const { number: n } of pulls) {
+            for (const pr of pulls) {
+              const n = pr.number;
               try {
-                const pr = await get(n);
                 if (pr.state !== 'open') continue;
                 const ok = pr.head.repo?.id === pr.base.repo.id && tierOK(pr)
                   && (dependabot(pr.user) || (human(pr.user) && await trusted(pr.user.login)))
-                  && await headGreen(pr.head.sha) && !await devinOpen(n);
+                  && !await devinOpen(n) && await headGreen(pr.head.sha);
+                if (ok === null) continue;
                 const reviews = await github.paginate(github.rest.pulls.listReviews, {
                   owner, repo, pull_number: n, per_page: 100,
                 });
