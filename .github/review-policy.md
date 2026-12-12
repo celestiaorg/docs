@@ -12,8 +12,8 @@ Approvals are not bound to a commit: they persist across later pushes.
 
 | Title tag | Independent human approvals |
 | --- | --- |
-| Low | 0 for a trusted author; otherwise 1 |
-| Medium | 0 for a trusted author; otherwise 1 |
+| Low | 0 when eligible for App approval, otherwise 1 |
+| Medium | 0 when eligible for App approval, otherwise 1 |
 | High | 1 |
 
 A trusted author is a human with write, maintain, or admin permission, or
@@ -35,17 +35,21 @@ approve their own PR, drafts cannot merge, a change request from a reviewer
 with write access blocks the merge, and approvals survive pushes because stale
 approvals are not dismissed.
 
-`auto-approve.yml` approves as a GitHub App when a PR is not a draft, its title
-tag is `[low]` or `[medium]`, and its author is trusted. When a PR
-stops qualifying (retitled to `[high]`, converted to a draft, or its author
-loses write access), the workflow dismisses the App's approval. `[high]` PRs
-are never auto-approved, so they always wait for a human.
+The App requests a sweep every 30 minutes. GitHub can delay scheduled runs
+by hours. To request a sweep directly, run
+`gh workflow run auto-approve.yml --ref main`. Each sweep evaluates open PRs:
 
-The workflow runs on `pull_request_target`, which always uses the default
-branch's copy of the workflow, so it covers stacked PRs whatever their base. A
-30-minute sweep and `workflow_dispatch` reconcile missed events and permission
-changes. It never checks out or runs PR code; it reads only the event payload
-and the GitHub API.
+- The PR is ready for review, comes from a branch in this repository, has a
+  trusted author and carries a `[low]` or `[medium]` title tag.
+- The head commit has at least one check run. All latest check runs have
+  completed with a successful, skipped or neutral conclusion.
+- Every review thread opened by Devin is resolved.
+
+The sweep grants a missing App approval when all requirements pass and dismisses
+existing App approvals when a requirement fails. Missing or unfinished checks
+defer the decision while the other requirements hold. GitHub enforces required
+checks and conversation resolution between sweeps. Fork PRs require a human review. The workflow reads the GitHub API
+and runs from `main` without checking out PR code.
 
 `CODEOWNERS` assigns `@jcstein` to this policy, `auto-approve.yml`,
 `CODEOWNERS` itself, `AGENTS.md`, and `CLAUDE.md`. Because the author picks the
@@ -73,11 +77,11 @@ PRs.
 3. Confirm on a test PR that the App's approval counts toward the required
    approval, and that retitling to `[high]` dismisses it.
 4. On `main`, require 1 approving review, code-owner review, and conversation
-   resolution, using branch protection or a ruleset. Leave "Dismiss stale pull
+   resolution. Require the GitHub Actions checks `eslint`, `link-check` and
+   `deploy`. Leave "Dismiss stale pull
    request approvals when new commits are pushed" and "Require approval of the
    most recent reviewable push" disabled.
 5. Keep "Allow GitHub Actions to create and approve pull requests" disabled.
    The App, not `GITHUB_TOKEN`, supplies approvals.
 
-The workflow evaluates PRs whatever their base, so a trusted author's `[low]`
-or `[medium]` PR, including one stacked on another PR, is approved too.
+Stacked PRs from branches in this repository follow the same requirements.

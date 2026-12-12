@@ -1,30 +1,22 @@
 name: auto-approve
 
-# The main ruleset requires one approval. A GitHub App supplies it for [low]
-# and [medium] PRs from trusted human authors or Dependabot and withdraws it
-# when a PR stops qualifying; everything else waits for a human. See
-# .github/review-policy.md.
-#
-# This workflow never checks out or runs PR code: it reads only the event
-# payload and the GitHub API. pull_request_target always runs the default
-# branch's copy of this file, whatever the PR's base, so stacked PRs are
-# covered and the auto-approve environment (deployment branch: main only)
-# holds the App credentials.
+# Reconcile App reviews from main. The auto-approve environment restricts
+# access to the App key to that branch. See .github/review-policy.md.
 on:
-  pull_request_target:
-    types: [opened, reopened, synchronize, edited, ready_for_review, converted_to_draft]
   schedule:
     - cron: '*/30 * * * *'
   workflow_dispatch:
 
-permissions: {}
+permissions:
+  checks: read
 
 concurrency:
-  group: auto-approve-${{ github.event.pull_request.number || 'sweep' }}
+  group: auto-approve-sweep
   cancel-in-progress: false
 
 jobs:
   auto-approve:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: auto-approve
@@ -40,16 +32,15 @@ jobs:
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           APP_LOGIN: ${{ steps.app-token.outputs.app-slug }}[bot]
+          CHECKS_TOKEN: ${{ github.token }}
         with:
           github-token: ${{ steps.app-token.outputs.token }}
           script: |
             const { owner, repo } = context.repo;
             const titleTag = /^[a-z]+(\([^\r\n)]+\))?!?: \[(low|medium|high)\] \S/;
             const human = (u) => u.type === 'User' && !u.login.endsWith('[bot]');
-            // Dependabot's tier is fixed by .github/dependabot.yml, which CODEOWNERS protects.
             const dependabot = (u) => u.type === 'Bot' && u.login === 'dependabot[bot]';
 
-            // Read current state from the API; event payloads can be stale.
             const get = async (n) => (await github.rest.pulls.get({ owner, repo, pull_number: n })).data;
             const tierOK = (pr) => !pr.draft && ['low', 'medium'].includes(titleTag.exec(pr.title)?.[2]);
             async function trusted(login) {
@@ -65,22 +56,59 @@ jobs:
             }
             const dismiss = (pr, id) => github.rest.pulls.dismissReview({
               owner, repo, pull_number: pr.number, review_id: id,
-              message: 'No longer a ready [low]/[medium] PR from a trusted author or Dependabot; a human approval is required.',
+              message: 'This PR no longer meets the auto-approval requirements (.github/review-policy.md).',
             });
+            // GraphQL author.login drops the [bot] suffix REST review comments include.
+            const devin = (login) => login === 'devin-ai-integration' || login === 'devin-ai-integration[bot]';
+            const passed = new Set(['success', 'skipped', 'neutral']);
+            // This installation has no Checks permission. checks: read is on the workflow token.
+            const checks = getOctokit(process.env.CHECKS_TOKEN);
+            async function headGreen(sha) {
+              const runs = await checks.paginate(checks.rest.checks.listForRef, {
+                owner, repo, ref: sha, per_page: 100, filter: 'latest',
+              });
+              const latest = new Map();
+              for (const run of runs) {
+                const key = `${run.app.id}:${run.name}`;
+                if (!latest.has(key) || run.id > latest.get(key).id) latest.set(key, run);
+              }
+              const current = [...latest.values()];
+              if (current.some((c) => c.status === 'completed' && !passed.has(c.conclusion))) return false;
+              if (!current.length || current.some((c) => c.status !== 'completed')) return null;
+              return true;
+            }
+            async function devinOpen(number) {
+              let cursor = null;
+              do {
+                const data = await github.graphql(`query($owner:String!,$repo:String!,$number:Int!,$cursor:String) {
+                  repository(owner:$owner, name:$repo) {
+                    pullRequest(number:$number) {
+                      reviewThreads(first:100, after:$cursor) {
+                        pageInfo { hasNextPage endCursor }
+                        nodes { isResolved comments(first:1) { nodes { author { login } } } }
+                      }
+                    }
+                  }
+                }`, { owner, repo, number, cursor });
+                const page = data.repository.pullRequest.reviewThreads;
+                if (page.nodes.some((t) => !t.isResolved && devin(t.comments.nodes[0]?.author?.login))) return true;
+                cursor = page.pageInfo.hasNextPage ? page.pageInfo.endCursor : null;
+              } while (cursor);
+              return false;
+            }
 
-            // A PR event checks that PR; schedule and workflow_dispatch sweep every open PR.
-            const numbers = context.payload.pull_request
-              ? [context.payload.pull_request.number]
-              : (await github.paginate(github.rest.pulls.list, { owner, repo, state: 'open', per_page: 100 }))
-                  .map((p) => p.number);
+            const pulls = await github.paginate(github.rest.pulls.list, { owner, repo, state: 'open', per_page: 100 });
 
             // Check each PR on its own so one failed API call does not skip the rest.
             const failed = [];
-            for (const n of numbers) {
+            for (const pr of pulls) {
+              const n = pr.number;
               try {
-                const pr = await get(n);
                 if (pr.state !== 'open') continue;
-                const ok = tierOK(pr) && (dependabot(pr.user) || (human(pr.user) && (await trusted(pr.user.login))));
+                const ok = pr.head.repo?.id === pr.base.repo.id && tierOK(pr)
+                  && (dependabot(pr.user) || (human(pr.user) && await trusted(pr.user.login)))
+                  && !await devinOpen(n) && await headGreen(pr.head.sha);
+                if (ok === null) continue;
                 const reviews = await github.paginate(github.rest.pulls.listReviews, {
                   owner, repo, pull_number: n, per_page: 100,
                 });
@@ -91,8 +119,8 @@ jobs:
                     owner, repo, pull_number: n, commit_id: pr.head.sha, event: 'APPROVE',
                     body: 'Auto-approved: [low]/[medium] PR from a trusted author or Dependabot (.github/review-policy.md).',
                   });
-                  // Close the race with a retitle or draft that landed mid-run.
-                  if (!tierOK(await get(n))) await dismiss(pr, review.id);
+                  const latest = await get(n);
+                  if (latest.state !== 'open' || !tierOK(latest) || latest.head.sha !== pr.head.sha) await dismiss(pr, review.id);
                 } else if (!ok) {
                   for (const r of mine) await dismiss(pr, r.id);
                 }
