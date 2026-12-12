@@ -356,10 +356,17 @@ View the help menu for vesting to understand these flags more:
 celestia-appd tx vesting --help
 ```
 
-Here's an example command to set up the vesting account:
+Run the following commands together. The schedule starts 10 minutes after
+you run them, giving you time to confirm the transaction. Tokens vest
+continuously over the following hour.
 
 ```bash
-celestia-appd tx vesting create-vesting-account $TO_ADDRESS 100000utia 1686748051 --start-time 1686740000 --from $FROM_ADDRESS --gas 100000 --fees 100000utia --node $RPC_URL --chain-id {{constants['mochaChainId']}} --keyring-backend "$KEYRING_BACKEND" --delayed
+START_TIME=$(($(date +%s) + 600))
+END_TIME=$((START_TIME + 3600))
+
+celestia-appd tx vesting create-vesting-account "$TO_ADDRESS" 100000utia "$END_TIME" \
+  --start-time "$START_TIME" --from "$FROM_ADDRESS" --gas 100000 --fees 100000utia \
+  --node "$RPC_URL" --chain-id {{constants['mochaChainId']}} --keyring-backend "$KEYRING_BACKEND"
 ```
 
 ### Optional: Set up a consensus node or validator

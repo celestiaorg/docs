@@ -247,7 +247,7 @@ example you can run:
 ```bash
 celestia-appd tx staking delegate \
 <the_valoper_address_starts_with_celestiavaloper1...> 1000000utia \
---from=$VALIDATOR_WALLET --chain-id={{constants['mochaChainId']}} \
+--from=$VALIDATOR_WALLET --chain-id=$CHAIN_ID \
 --keyring-backend=$KEYRING_BACKEND \
 --fees=21000utia
 ```
@@ -340,7 +340,7 @@ If everything checks out, you can now restart the new node with the updated vali
 sudo systemctl restart <SERVICE_NAME>
 ```
 
-After this, your validator will resume signing blocks on the new server, and the migration is complete. Validators operate within a 10,000 signed block window, and missing more than 2,500 blocks in this window will result in downtime jail. The faster you complete the transfer, the fewer blocks your validator will miss.
+After this, your validator will resume signing blocks on the new server, and the migration is complete. Validators operate within a 10,000 signed block window, and missing more than 9,990 blocks in this window will result in downtime jail. The faster you complete the transfer, the fewer blocks your validator will miss.
 
 ## Additional resources
 

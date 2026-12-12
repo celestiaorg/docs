@@ -82,7 +82,7 @@ sudo apt update && sudo apt install zfsutils-linux
 Create ZFS pool:
 
 ```sh
-zpool create -o ashift=12 $ZFS_POOL_NAME /dev/nvme0n1
+zpool create -o ashift=12 $ZFS_POOL_NAME YOUR_DISK_NAME
 ```
 
 > **Note:** If you have more than one disk available, you can add them also:

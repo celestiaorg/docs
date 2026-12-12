@@ -126,17 +126,11 @@ by sending this message to the #mocha-faucet channel:
 $request celestia1xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ```
 
-Wait to see if you get a confirmation that the
-tokens have been successfully sent. To check if
-tokens have arrived successfully to the destination
-wallet run the command below replacing the public
-address with your own:
+After the faucet confirms the transfer, check your balance using the
+[public Mocha consensus RPC](/operate/networks/mocha-testnet#public-rpc-endpoint).
+Replace the example address with your own.
 
 ```sh
-celestia-appd start
-celestia-appd query bank balances celestia1xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+celestia-appd query bank balances celestia1xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx \
+  --node https://public-endpoint.celestia-mocha.quiknode.pro
 ```
-
-<Callout type="info">
-Refer to the ports section of the celestia-node troubleshooting page for information on which ports are required to be open on your machine.
-</Callout>
