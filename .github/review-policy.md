@@ -12,8 +12,8 @@ Approvals are not bound to a commit: they persist across later pushes.
 
 | Title tag | Independent human approvals |
 | --- | --- |
-| Low | 0 for a trusted author; otherwise 1 |
-| Medium | 0 for a trusted author; otherwise 1 |
+| Low | 0 when eligible for App approval, otherwise 1 |
+| Medium | 0 when eligible for App approval, otherwise 1 |
 | High | 1 |
 
 A trusted author is a human with write, maintain, or admin permission, or
@@ -35,17 +35,19 @@ approve their own PR, drafts cannot merge, a change request from a reviewer
 with write access blocks the merge, and approvals survive pushes because stale
 approvals are not dismissed.
 
-`auto-approve.yml` approves as a GitHub App when a PR is not a draft, its title
-tag is `[low]` or `[medium]`, and its author is trusted. When a PR
-stops qualifying (retitled to `[high]`, converted to a draft, or its author
-loses write access), the workflow dismisses the App's approval. `[high]` PRs
-are never auto-approved, so they always wait for a human.
+Every 30 minutes, or on manual dispatch from `main`, the App evaluates open
+PRs against these requirements:
 
-The workflow runs on `pull_request_target`, which always uses the default
-branch's copy of the workflow, so it covers stacked PRs whatever their base. A
-30-minute sweep and `workflow_dispatch` reconcile missed events and permission
-changes. It never checks out or runs PR code; it reads only the event payload
-and the GitHub API.
+- The PR is ready for review, comes from a branch in this repository, has a
+  trusted author and carries a `[low]` or `[medium]` title tag.
+- The head commit has at least one check run. All latest check runs have
+  completed with a successful, skipped or neutral conclusion.
+- Every review thread opened by Devin is resolved.
+
+The sweep grants a missing App approval when all requirements pass and dismisses
+existing App approvals when any requirement fails. Changes take effect at the
+next sweep. Fork PRs require a human review. The workflow reads the GitHub API
+and runs from `main` without checking out PR code.
 
 `CODEOWNERS` assigns `@jcstein` to this policy, `auto-approve.yml`,
 `CODEOWNERS` itself, `AGENTS.md`, and `CLAUDE.md`. Because the author picks the
@@ -79,5 +81,4 @@ PRs.
 5. Keep "Allow GitHub Actions to create and approve pull requests" disabled.
    The App, not `GITHUB_TOKEN`, supplies approvals.
 
-The workflow evaluates PRs whatever their base, so a trusted author's `[low]`
-or `[medium]` PR, including one stacked on another PR, is approved too.
+Stacked PRs from branches in this repository follow the same requirements.
