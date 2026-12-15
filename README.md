@@ -242,3 +242,5 @@ GitHub Actions workflows in `.github/workflows/` build the site and publish `out
 ## Feedback & suggestions
 
 If you find any discrepancies or have suggestions, please open an issue in this repository.
+
+<!-- Temporary approval policy test. -->
