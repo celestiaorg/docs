@@ -147,7 +147,7 @@ func main() {
 		fmt.Printf("Address: %s\n", address.String())
 		fmt.Println("Faucet: https://mocha.celenium.io/faucet")
 	} else {
-		if err := submitAndRetrieveBlob(ctx, c); err != nil {
+		if err := submitAndRetrieveBlob(ctx, c, address.Bytes()); err != nil {
 			panic(err)
 		}
 	}
@@ -155,7 +155,7 @@ func main() {
 	fmt.Println("✓ Tutorial complete!")
 }
 
-func submitAndRetrieveBlob(ctx context.Context, c *client.Client) error {
+func submitAndRetrieveBlob(ctx context.Context, c *client.Client, signer []byte) error {
 	// Set timeout for network operations
 	ctx, cancel := context.WithTimeout(ctx, time.Minute)
 	defer cancel()
@@ -166,10 +166,10 @@ func submitAndRetrieveBlob(ctx context.Context, c *client.Client) error {
 		return err
 	}
 
-	// Create blob with your data
+	// Create an authored (v1) blob with your data and signer address
 	message := "Hello Celestia!"
 	blobData := []byte(message)
-	b, err := blob.NewBlob(share.ShareVersionZero, ns, blobData, nil)
+	b, err := blob.NewBlob(share.ShareVersionOne, ns, blobData, signer)
 	if err != nil {
 		return err
 	}
