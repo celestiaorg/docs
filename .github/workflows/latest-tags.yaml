@@ -67,6 +67,7 @@ jobs:
             if (result.changed) {
               fs.writeFileSync(versionsPath, JSON.stringify(result.next, null, 2) + '\n');
             }
+            core.setOutput('risk', result.risk);
             core.setOutput('selection_summary', result.summary.join('\n'));
 
       - name: Setup Bun
@@ -99,7 +100,7 @@ jobs:
           base: main
           branch: gh-action/latest-tags-${{ matrix.network }}
           commit-message: "[automated GH action] sync release versions and API specs (${{ matrix.network }})"
-          title: "[GH Action] Sync release versions and API specs for ${{ matrix.network }}"
+          title: "chore: [${{ steps.latest.outputs.risk }}] sync release versions and API specs for ${{ matrix.network }}"
           body: |
             Proposes newer releases for ${{ matrix.network }} using numeric major/minor/patch ordering.
             Includes matching Node API specs, Mainnet Beta celestia-app OpenAPI, and generated skill links. Repairs API version drift even without a new release.

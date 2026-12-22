@@ -57,6 +57,7 @@ export function selectRelease({ releases, currentTag, network }) {
 export async function planUpdates({ github, owner, network, current }) {
   const next = { ...current };
   const summary = [];
+  let risk = 'medium';
   for (const { repo, key } of targets) {
     const tagKey = `${key}-latest-tag`;
     const shaKey = `${key}-latest-sha`;
@@ -86,7 +87,8 @@ export async function planUpdates({ github, owner, network, current }) {
     const previousVersion = parseTag(currentTag, network);
     const nextVersion = parseTag(tag, network);
     const seriesChanged = previousVersion.major !== nextVersion.major || previousVersion.minor !== nextVersion.minor;
+    if (seriesChanged) risk = 'high';
     summary.push(`${repo}: ${currentTag} -> ${tag}${seriesChanged ? ' (major/minor upgrade: review release notes and network compatibility)' : ''}`, ...skipped.map(reason => `${repo}: skipped ${reason}`));
   }
-  return { next, summary, changed: targets.some(({ key }) => current[`${key}-latest-tag`] !== next[`${key}-latest-tag`]) };
+  return { next, summary, risk, changed: targets.some(({ key }) => current[`${key}-latest-tag`] !== next[`${key}-latest-tag`]) };
 }
