@@ -64,6 +64,7 @@ test('historical release produces no update and explains the skip', async () => 
   const input = fixture({ tags: ['v3.13.0', 'v9.0.8'] });
   const result = await planUpdates(input);
   assert.equal(result.changed, false);
+  assert.equal(result.risk, 'medium');
   assert.deepEqual(result.next, input.current);
   assert.ok(result.summary.some(line => line.includes('skipped v3.13.0')));
 });
@@ -72,10 +73,16 @@ test('valid patch updates tag and SHA together and preserves other fields', asyn
   const input = fixture({ tags: ['v9.0.9', 'v9.0.8'] });
   const result = await planUpdates(input);
   assert.equal(result.changed, true);
+  assert.equal(result.risk, 'medium');
   assert.equal(result.next['app-latest-tag'], 'v9.0.9');
   assert.equal(result.next['app-latest-sha'], newSha);
   assert.equal(result.next.preserved, 'value');
   assert.equal(input.current['app-latest-tag'], 'v9.0.8');
+});
+
+test('an app major upgrade stays high risk when the node version is unchanged', async () => {
+  const result = await planUpdates(fixture({ tags: ['v10.0.0', 'v9.0.8'] }));
+  assert.equal(result.risk, 'high');
 });
 
 test('retries empty and incomplete release listings before selecting an upgrade', async () => {
@@ -134,6 +141,7 @@ test('repository constants allow subsequent minor upgrades on both networks', as
     } });
     const result = await planUpdates(input);
     assert.equal(result.changed, true);
+    assert.equal(result.risk, 'high');
     assert.deepEqual(result.next, { ...input.current, 'node-latest-tag': nextTag, 'node-latest-sha': newSha });
     assert.ok(result.summary.some(line => line.includes('major/minor upgrade')));
   }
