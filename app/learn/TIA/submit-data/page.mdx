@@ -188,16 +188,20 @@ By default, `TxWorkerAccounts` is set to `0`, which means queued submission is d
 immediately to the mempool without waiting for confirmations. This is the same behavior as versions before queued submission was introduced.
 
 The mempool maintains a fork of the canonical state each block, updating the sequence number (nonce) for each account that submits a
-transaction. If you wish to submit multiple transactions from the same account in quick succession, you must specify the nonce
-manually. Otherwise, subsequent transactions will not be accepted until the first transaction is reaped from the mempool (included in
-a block) or dropped after timing out.
+transaction. Celestia-node tracks the nonce of its accounts for you, as long as no other client uses the same account. If you use
+another client to submit multiple transactions from the same account in quick succession, each transaction must use the next nonce.
+Otherwise, subsequent transactions will not be accepted until the first transaction is reaped from the mempool (included in a block) or
+dropped after timing out.
 
-By default, nodes will drop a transaction if it does not get included in 36 blocks (roughly 95 seconds). At this point, you must
-resubmit your transaction if you want it to eventually be included.
+By default, nodes will drop a transaction if it does not get included in 36 blocks (roughly 95 seconds). While a celestia-node submit
+call is still waiting, celestia-node resubmits the dropped transaction for you. If the call has ended, or your client does not do this,
+you must resubmit the transaction if you want it to eventually be included.
 
 <Callout type="warning" title="No replace-by-fee">
-As of v1.0.0 of celestia-app, you cannot replace an existing transaction with a higher-fee version. You must wait 5 blocks from the
-original submission time and then resubmit the transaction.
+As of v1.0.0 of celestia-app, you cannot replace an existing transaction with a higher-fee version. While the original
+transaction is in the mempool, nodes reject any other transaction with the same nonce. The same blob submitted with the next nonce is
+a separate transaction with its own fee. Before you resubmit, make sure that the original submit call has ended and that the original
+transaction was dropped, not included in a block.
 </Callout>
 
 ### Synchronous submission (TxWorkerAccounts = 1)
