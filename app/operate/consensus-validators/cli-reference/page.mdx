@@ -31,9 +31,8 @@ celestia-appd config set client chain-id <CHAIN_ID>
 celestia-appd config set client keyring-backend <backend>
 ```
 
-Set the chain ID first. In a new home directory it is empty, and the second
-command fails with `chain-id is empty`. Skip the first command if you already
-ran `celestia-appd init` with `--chain-id`.
+Set the chain ID first. While it is empty in `client.toml`, the second command
+fails with `chain-id is empty` and the backend does not change.
 
 `keyring-backend` configures the keyring's backend, where the keys are stored.
 
