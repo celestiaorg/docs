@@ -27,8 +27,13 @@ for details.
 ## Creating a wallet
 
 ```sh
-celestia-appd config keyring-backend <backend>
+celestia-appd config set client chain-id <CHAIN_ID>
+celestia-appd config set client keyring-backend <backend>
 ```
+
+Set the chain ID first. In a new home directory it is empty, and the second
+command fails with `chain-id is empty`. Skip the first command if you already
+ran `celestia-appd init` with `--chain-id`.
 
 `keyring-backend` configures the keyring's backend, where the keys are stored.
 
@@ -38,6 +43,12 @@ Options are: `os|file|kwallet|pass|test|memory`.
 local development and testnets. See
 [create a wallet with celestia-app](/operate/keys-wallets/celestia-app-wallet)
 for a comparison of the backends.
+
+Check the saved value before you create a key:
+
+```sh
+celestia-appd config get client keyring-backend
+```
 
 You can learn more on the [Cosmos documentation](https://docs.cosmos.network/sdk/v0.53/user/run-node/keyring)
 or [Go Package documentation](https://pkg.go.dev/github.com/cosmos/cosmos-sdk/crypto/keyring).
